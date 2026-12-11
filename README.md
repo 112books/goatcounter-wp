@@ -58,6 +58,10 @@ Privacy-friendly analytics via [GoatCounter](https://www.goatcounter.com). No co
 
 The tracking script is injected automatically in the footer of every page.
 
+## Migrating from Google Analytics / Site Kit
+
+To switch from Google Analytics (or Google Site Kit) without losing past figures, follow the step-by-step guide: [docs/migrating-from-google-analytics.md](docs/migrating-from-google-analytics.md). It exports GA4 history, converts it with [`tools/ga4-to-goatcounter.py`](tools/ga4-to-goatcounter.py) and imports it into GoatCounter. Imported data is approximate: daily visits per page are kept, but hours, browsers and countries are not.
+
 ## Privacy
 
 GoatCounter does not use cookies, does not track personal data, and does not require a GDPR consent banner. All analytics data is stored on GoatCounter's servers (or your own if self-hosted).
@@ -145,6 +149,10 @@ Analítica respectuosa amb la privacitat mitjançant [GoatCounter](https://www.g
 5. Enganxa el token a **Analytics → Configuració** i desa
 
 L'script de seguiment s'injecta automàticament al footer de totes les pàgines.
+
+## Migrar des de Google Analytics / Site Kit
+
+Per deixar Google Analytics (o Google Site Kit) sense perdre les xifres anteriors, segueix la guia pas a pas: [docs/migracio-google-analytics.md](docs/migracio-google-analytics.md). Explica com exportar l'històric de GA4, convertir-lo amb [`tools/ga4-to-goatcounter.py`](tools/ga4-to-goatcounter.py) i importar-lo a GoatCounter. Les dades importades són aproximades: es conserven les visites per pàgina i per dia, però no les hores, els navegadors ni els països.
 
 ## Privacitat
 

@@ -1,0 +1,11 @@
+/.git
+/.github
+/.taques
+/docs
+/tools
+.distignore
+.gitignore
+.DS_Store
+README.md
+/Logotip-wordpress-modul
+CLAUDE.md
