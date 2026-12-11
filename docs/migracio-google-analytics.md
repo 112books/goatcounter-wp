@@ -188,7 +188,9 @@ python3 ga4-to-goatcounter.py export.csv sortida.csv.gz \
   --date-col "Data" --path-col "Ruta de la pàgina" --count-col "Sessions"
 ```
 
-**"unrecognised date".** El conversor accepta dates com `20240305`, `2024-03-05`, `05/03/2024`, `Mar 5, 2024` i `5 Mar 2024`. Si Looker exporta un altre format, canvia el tipus del camp *Data* a la taula: fes clic a la icona del camp → *Tipus → Data (AAAAMMDD)*.
+**"unrecognised date".** El conversor accepta dates com `20240305`, `2024-03-05`, `05/03/2024`, `Mar 5, 2024`, `5 Mar 2024`, `5 de març 2025` i `5 de marzo de 2025`. És a dir, les dates en anglès, català i castellà que exporta Looker Studio segons l'idioma de l'informe, amb el mes complet o abreujat. Si Looker exporta un altre format, canvia el tipus del camp *Data* a la taula: fes clic a la icona del camp → *Tipus → Data (AAAAMMDD)*.
+
+Els noms de columna també es detecten sols en anglès, català i castellà (*Data*, *Camí de la pàgina i classe de pantalla*, *Sessions*…). Si no els troba, el missatge d'error mostra els noms que ha llegit i els pots indicar amb `--date-col`, `--path-col` i `--count-col`.
 
 **Pàgines duplicades amb i sense barra final (`/contacte` i `/contacte/`).** GoatCounter guarda la ruta tal com arriba, i el WordPress normalment fa servir la barra final. Si l'exportació de GA no la porta, les pàgines antigues i les noves sortiran separades. Revisa les dues versions a GoatCounter.
 

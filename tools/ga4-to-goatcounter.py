@@ -32,11 +32,13 @@ DATE_COLS = ["date", "data", "fecha", "day", "dia", "día"]
 PATH_COLS = [
     "page path and screen class", "page path", "landing page",
     "ruta de la pàgina i classe de pantalla", "ruta de la pàgina",
+    "camí de la pàgina i classe de pantalla", "camí de la pàgina",
+    "pàgina de destinació",
     "ruta de la página y clase de pantalla", "ruta de la página",
     "pagepath", "pagepathplusquerystring",
 ]
 COUNT_COLS = [
-    "sessions", "sesiones", "views", "visualitzacions", "vistas",
+    "sessions", "sesiones", "views", "vistes", "visualitzacions", "vistas",
     "screenpageviews", "active users", "usuaris actius", "usuarios activos",
 ]
 
@@ -49,6 +51,30 @@ GC_HEADER = [
 
 DATE_FORMATS = ["%Y%m%d", "%Y-%m-%d", "%d/%m/%Y", "%b %d, %Y", "%d %b %Y"]
 
+# Looker Studio exports dates in the language of the report: "5 de març 2025",
+# "10 d’oct. 2025", "5 de marzo de 2025". Only the first three letters are
+# looked at, so the full names and the abbreviations both work. Catalan and
+# Spanish share most of them ("mar" = març/marzo); the rest are listed apart.
+MONTH_PREFIXES = {
+    "gen": 1, "ene": 1,   # gener / enero
+    "feb": 2,
+    "mar": 3,             # març / marzo
+    "abr": 4,
+    "mai": 5, "may": 5,   # maig / mayo
+    "jun": 6,
+    "jul": 7,
+    "ago": 8, "ag": 8,    # agost is abbreviated "ag."
+    "set": 9, "sep": 9,   # setembre / septiembre
+    "oct": 10,
+    "nov": 11,
+    "des": 12, "dic": 12,  # desembre / diciembre
+}
+
+ROMANCE_DATE_RE = re.compile(
+    r"^(\d{1,2})\s*(?:d[e'’´]?\s*)?([^\W\d_]+)\.?\s*(?:de\s+)?(\d{4})$",
+    re.UNICODE,
+)
+
 
 def parse_date(value):
     v = value.strip()
@@ -57,7 +83,16 @@ def parse_date(value):
             return dt.datetime.strptime(v, fmt).date()
         except ValueError:
             pass
-    raise ValueError(f"unrecognised date {value!r} (expected e.g. 20240305 or 2024-03-05)")
+    m = ROMANCE_DATE_RE.match(v.lower())
+    if m and m.group(2)[:3] in MONTH_PREFIXES:
+        try:
+            return dt.date(int(m.group(3)), MONTH_PREFIXES[m.group(2)[:3]], int(m.group(1)))
+        except ValueError:
+            pass
+    raise ValueError(
+        f"unrecognised date {value!r} (expected e.g. 20240305, 2024-03-05, "
+        f"Mar 5, 2024, 5 de març 2025 or 5 de marzo de 2025)"
+    )
 
 
 def parse_count(value):

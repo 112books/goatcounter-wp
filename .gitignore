@@ -1,3 +1,6 @@
 .DS_Store
 *.log
 node_modules/
+
+# Data exports converted for import (never commit customer data)
+exports/

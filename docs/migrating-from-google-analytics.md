@@ -188,7 +188,9 @@ python3 ga4-to-goatcounter.py export.csv output.csv.gz \
   --date-col "Date" --path-col "Page path" --count-col "Sessions"
 ```
 
-**"unrecognised date".** The converter accepts dates such as `20240305`, `2024-03-05`, `05/03/2024`, `Mar 5, 2024` and `5 Mar 2024`. If Looker exports another format, change the type of the *Date* field in the table: click the field's icon → *Type → Date (YYYYMMDD)*.
+**"unrecognised date".** The converter accepts dates such as `20240305`, `2024-03-05`, `05/03/2024`, `Mar 5, 2024`, `5 Mar 2024`, `5 de març 2025` and `5 de marzo de 2025` — English, Catalan and Spanish dates as exported by Looker Studio depending on the report language, with full or abbreviated month names. If Looker exports another format, change the type of the *Date* field in the table: click the field's icon → *Type → Date (YYYYMMDD)*.
+
+Column names are also detected in English, Catalan and Spanish (*Data*, *Camí de la pàgina i classe de pantalla*, *Sessions*…). If one is not found, the error message lists the names it read, and you can pass them with `--date-col`, `--path-col` and `--count-col`.
 
 **Duplicate pages with and without a trailing slash (`/contact` and `/contact/`).** GoatCounter stores the path as received, and WordPress usually uses a trailing slash. If the GA export doesn't include it, old and new pages will show up separately. Check both versions in GoatCounter.
 
