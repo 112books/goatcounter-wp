@@ -1,6 +1,8 @@
 .DS_Store
 *.log
 node_modules/
+__pycache__/
+*.pyc
 
 # Data exports converted for import (never commit customer data)
 exports/
