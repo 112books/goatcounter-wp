@@ -15,6 +15,7 @@ class GCWP_Admin {
             [ $this, 'page_stats' ], 'dashicons-chart-area', 80
         );
         add_submenu_page( 'goatcounter-wp', 'Estadístiques', 'Estadístiques', 'manage_options', 'goatcounter-wp', [ $this, 'page_stats' ] );
+        add_submenu_page( 'goatcounter-wp', 'Importa de Google Analytics', 'Importa', 'manage_options', 'goatcounter-wp-import', [ 'GCWP_Import', 'page' ] );
         add_submenu_page( 'goatcounter-wp', 'Configuració',  'Configuració',  'manage_options', 'goatcounter-wp-settings', [ $this, 'page_settings' ] );
     }
 
@@ -30,6 +31,15 @@ class GCWP_Admin {
         wp_register_script( 'gcwp-admin-tabs', false, [], GCWP_VERSION, true );
         wp_enqueue_script( 'gcwp-admin-tabs' );
         wp_add_inline_script( 'gcwp-admin-tabs', $this->tabs_script() );
+
+        if ( strpos( $hook, 'goatcounter-wp-import' ) !== false ) {
+            wp_enqueue_script( 'gcwp-import', GCWP_URL . 'assets/import.js', [], GCWP_VERSION, true );
+            wp_localize_script( 'gcwp-import', 'gcwpImport', [
+                'ajaxUrl' => admin_url( 'admin-ajax.php' ),
+                'nonce'   => wp_create_nonce( 'gcwp_import' ),
+                'delay'   => 350,
+            ] );
+        }
     }
 
     /* ── Inline JS for tab switching ────────────────────── */

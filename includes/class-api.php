@@ -30,6 +30,34 @@ class GCWP_API {
         return json_decode( wp_remote_retrieve_body( $response ), true );
     }
 
+    /**
+     * Envia una petició POST a l'API (p. ex. /count per importar visites).
+     * Retorna [ 'ok' => bool, 'status' => int, 'body' => array ].
+     */
+    public function post( $endpoint, $body ) {
+        if ( ! $this->is_configured() ) {
+            return [ 'ok' => false, 'status' => 0, 'body' => [ 'error' => 'GoatCounter no està configurat.' ] ];
+        }
+        $response = wp_remote_post( $this->base . $endpoint, [
+            'headers' => [
+                'Authorization' => 'Bearer ' . $this->token,
+                'Content-Type'  => 'application/json',
+            ],
+            'body'    => wp_json_encode( $body ),
+            'timeout' => 30,
+        ] );
+        if ( is_wp_error( $response ) ) {
+            return [ 'ok' => false, 'status' => 0, 'body' => [ 'error' => $response->get_error_message() ] ];
+        }
+        $status = (int) wp_remote_retrieve_response_code( $response );
+        $body   = json_decode( wp_remote_retrieve_body( $response ), true );
+        return [
+            'ok'     => $status >= 200 && $status < 300,
+            'status' => $status,
+            'body'   => is_array( $body ) ? $body : [],
+        ];
+    }
+
     private function date_range( $period ) {
         $end = gmdate( 'Y-m-d', strtotime( '+1 day' ) );
         switch ( $period ) {

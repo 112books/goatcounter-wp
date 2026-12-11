@@ -4,7 +4,7 @@
 
 - **Plugin Name:** LinuxBCN Analytics for GoatCounter
 - **Slug:** `linuxbcn-analytics-for-goatcounter`
-- **Version:** 1.2.0
+- **Version:** 1.3.0
 - **Author:** LinuxBCN (112books.eu)
 - **License:** GPL-2.0-or-later
 - **Text Domain:** `linuxbcn-analytics-for-goatcounter`
@@ -24,10 +24,12 @@ uninstall.php                 Cleans up wp_options on uninstall
 readme.txt                    WordPress.org directory readme (standard format)
 README.md                     Project docs (bilingual: English + Catalan)
 includes/
-  class-admin.php             Admin UI, dashboard, settings (609 lines)
-  class-api.php               GoatCounter API client wrapper (66 lines)
+  class-admin.php             Admin UI, dashboard, settings (682 lines)
+  class-api.php               GoatCounter API client wrapper, GET + POST /count (94 lines)
+  class-import.php            Google Analytics 4 CSV import → GoatCounter API (600 lines)
 assets/
-  admin.css                   Dashboard CSS (166 lines, color: #D51F17 red)
+  admin.css                   Dashboard + import CSS (230 lines, color: #D51F17 red)
+  import.js                   Import screen JS (batches, progress bar, resume)
   screenshots/                screenshot-1.png to screenshot-4.png
 languages/
   linuxbcn-analytics-for-goatcounter-ca.po   Catalan source (140+ strings)
@@ -44,7 +46,7 @@ languages/
 ## Constants
 
 ```php
-GCWP_VERSION  // '1.2.0'
+GCWP_VERSION  // '1.3.0'
 GCWP_DIR      // Plugin directory absolute path
 GCWP_URL      // Plugin URL
 ```
@@ -55,6 +57,7 @@ GCWP_URL      // Plugin URL
 - **Tracking endpoint:** `https://{site}.goatcounter.com/count`
 - **API base:** `https://{site}.goatcounter.com/api/v0`
   - Endpoints used: `/stats/total`, `/stats/hits`, `/stats/browsers`, `/stats/systems`, `/stats/locations`
+  - Import: `POST /count` (max 500 hits per request, `created_at` in the past allowed)
 
 ## Admin Dashboard Features
 
@@ -66,6 +69,17 @@ GCWP_URL      // Plugin URL
   - **Devices:** Browsers (top 8), OS (top 8), Countries (top 15)
 - SVG charts: custom-rendered, responsive, red gradient (`#D51F17`)
 - Catalan day labels: Dl, Dt, Dc, Dj, Dv, Ds, Dg
+
+## Google Analytics Import (Analytics → Importa)
+
+- New submenu page `goatcounter-wp-import` (`GCWP_Import::page`)
+- Flow: upload GA4/Looker Studio CSV → server parses and aggregates (date, path, count) → preview → batches of 250 hits via `POST /api/v0/count` with `created_at` spread over each day (UTC)
+- Each imported hit gets a unique `session` (so it counts as a visit) and `ref` = "Google Analytics (importat)" (configurable) to mark it as imported
+- CSV parsing: UTF-8 BOM, `#` comment lines, `,`/`;`/tab delimiters, optional `.gz`, column auto-detection (EN/CA/ES), dates `20240305`, `2024-03-05`, `05/03/2024`, `Mar 5, 2024`, `5 de març 2025`, `10 d'oct. 2025`, thousands separators
+- `--until` equivalent: "Últim dia a importar" (defaults to yesterday), rows after it are dropped
+- State per user in transient `gcwp_import_{user_id}` (24 h), temp files in `uploads/gcwp-imports/` (denied via .htaccess, purged after 2 days)
+- Progress loop in `assets/import.js`: 250 hits/request, ~350 ms between requests, resumable from the "importació a mitges" notice
+- Limits: 25 MB upload, 200k (day, path) pairs; irreversible at GoatCounter (no undo)
 
 ## Deployment: GitHub Actions → SVN
 
@@ -108,6 +122,7 @@ svn ci -m "Tag 1.2.0" --username linuxbcn
 - SVG output sanitized with `wp_kses()` + custom whitelist (`svg_allowed_html()`)
 - Admin pages protected with `manage_options` capability
 - API token stored as WordPress option (password input in UI)
+- Import AJAX endpoints: `check_ajax_referer('gcwp_import','nonce')` + `manage_options`; uploaded files validated (extension, size, `is_uploaded_file`) and stored outside the media library under a random name
 
 ## Key Classes
 
@@ -115,27 +130,32 @@ svn ci -m "Tag 1.2.0" --username linuxbcn
 Handles: menu registration, settings, asset enqueuing, dashboard rendering, SVG chart generation, API data display.
 
 ### `GCWP_API` (includes/class-api.php)
-Handles: HTTP requests to GoatCounter API, date range calculation, response parsing.
+Handles: HTTP requests to GoatCounter API (GET stats + POST /count), date range calculation, response parsing.
+
+### `GCWP_Import` (includes/class-import.php)
+Handles: GA4 CSV upload/parsing/aggregation, preview summary, batched hit delivery to GoatCounter, resume + cleanup. Public static helpers `parse_date()`, `parse_count()`, `normalise_path()` are unit-tested ad hoc.
 
 ## Changelog
 
+- **1.3.0** — Google Analytics import screen (CSV → API, batches, progress, resume), migration docs rewritten
 - **1.2.0** — Major redesign: 3 tabs, 5 periods, SVG bar chart, day-of-week distribution, localStorage tab persistence
 - **1.1.0** — Initial dashboard with period filter
 - **1.0.0** — Initial release (tracking script injection only)
 
 ## Estat actual
 
-- **v1.2.0 publicada** al directori oficial de WordPress.org (2026-07-16)
+- **v1.2.6** al repositori (Darrera release publicada a WordPress.org: 1.2.x el 2026-07-16)
+- **v1.3.0 en desenvolupament**: pantalla *Analytics → Importa* per migrar l'històric de Google Analytics
 - Plugin URL: https://wordpress.org/plugins/linuxbcn-analytics-for-goatcounter/
 - Perfil autor: https://profiles.wordpress.org/linuxbcn/
-- Deploy via GitHub Actions (tag `v1.2.0` → SVN automàtic)
+- Deploy via GitHub Actions (tag `v*` → SVN automàtic)
 
 ## Pendent
 
 - **Traducció catalana a translate.wordpress.org** — el projecte es crea automàticament però pot trigar 24h. URL: https://translate.wordpress.org/projects/wp-plugins/linuxbcn-analytics-for-goatcounter/
 - **Assets de WordPress.org** (banner 1544×500, icona 256×256) — opcionals però recomanats per millorar la presència al directori. Van a SVN `/assets/`, no a `/trunk/`.
 
-## TODO: Internacionalització correcta (v1.3.0)
+## TODO: Internacionalització correcta (v1.4.0)
 
 El plugin té ~45 cadenes hardcoded en català al PHP. Cal refactoritzar-ho perquè WordPress i translate.wordpress.org funcionin correctament.
 
@@ -188,8 +208,8 @@ El codi no usa `__()` ni `_e()`, per tant els fitxers `.po`/`.mo` no tenen cap e
 3. Actualitzar `languages/linuxbcn-analytics-for-goatcounter-ca.po` amb les cadenes en anglès + traduccions catalanes
 4. Generar `languages/linuxbcn-analytics-for-goatcounter.pot` (plantilla per a altres idiomes)
 5. Recompilar el `.mo` (`msgfmt` o PoEdit)
-6. Bumpejar versió a `1.3.0` (a `goatcounter.php`, `readme.txt`, `CLAUDE.md`)
-7. Commit + tag `v1.3.0` → deploy automàtic via GitHub Actions
+6. Bumpejar versió a `1.4.0` (a `goatcounter.php`, `readme.txt`, `CLAUDE.md`)
+7. Commit + tag `v1.4.0` → deploy automàtic via GitHub Actions
 8. Importar `.po` català a translate.wordpress.org (requereix rol PTE)
 
 ### Notes

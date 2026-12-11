@@ -4,7 +4,7 @@ Tags: analytics, statistics, privacy, goatcounter, gdpr
 Requires at least: 6.0
 Tested up to: 7.0
 Requires PHP: 7.4
-Stable tag: 1.2.2
+Stable tag: 1.3.0
 License: GPL-2.0-or-later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -32,6 +32,7 @@ Integrate [GoatCounter](https://www.goatcounter.com) into your WordPress site wi
 * Countries breakdown with percentage bars
 * Summary metric cards (total visits, pages, countries, top browser)
 * Remembers the active tab across page reloads (localStorage)
+* Import your Google Analytics history: upload the GA4/Looker Studio CSV and the plugin sends the past pageviews to GoatCounter
 * Available in English and Catalan
 
 **Setup in 3 steps**
@@ -61,6 +62,9 @@ In your GoatCounter dashboard: **Settings → API tokens → Create token**.
 
 The API token section only appears after you have **confirmed your email address**. When you register at goatcounter.com, they send a confirmation email — check your spam folder if you don't see it. The API options won't show up until your account is confirmed.
 
+= Can I import my Google Analytics history? =
+Yes. Export the history from GA4 or Looker Studio as a CSV (date, page path, sessions) and upload it in **Analytics → Import**. The plugin sends the historical pageviews to GoatCounter with their original dates. The result is approximate: visits per page per day are kept, but hours, browsers, systems and countries are not. GoatCounter does not allow undoing an import, so test on a throwaway site first if you are unsure.
+
 = Does this plugin set cookies? =
 No. GoatCounter does not use cookies and does not track personal data.
 
@@ -78,6 +82,8 @@ This plugin relies on [GoatCounter](https://www.goatcounter.com), a third-party 
 
 **Dashboard API**: When you view the Analytics dashboard in your WordPress admin, this plugin sends requests (using your API token) to `https://{your-site-code}.goatcounter.com/api/v0` to retrieve your stats. This only happens when a logged-in administrator visits the Analytics page.
 
+**Google Analytics import**: If you use *Analytics → Import*, the CSV file you upload is read on your own server and the pageviews it contains are sent, using your API token, to `https://{your-site-code}.goatcounter.com/api/v0/count` with their original dates. Google Analytics is not contacted by this plugin; you export the CSV yourself from Looker Studio.
+
 GoatCounter [Terms of Service](https://www.goatcounter.com/help/terms) and [Privacy Policy](https://www.goatcounter.com/help/privacy).
 
 == Screenshots ==
@@ -88,6 +94,14 @@ GoatCounter [Terms of Service](https://www.goatcounter.com/help/terms) and [Priv
 4. Settings page with step-by-step setup instructions
 
 == Changelog ==
+
+= 1.3.0 =
+* New screen **Analytics → Import** to migrate the Google Analytics history without a terminal
+* Upload a GA4/Looker Studio CSV and the plugin sends historical pageviews to GoatCounter through the API, keeping their original dates
+* Batched upload (250 visits per request, API rate-limit aware) with progress bar and resume if the tab is closed
+* Automatic column detection (English, Catalan, Spanish) and date parsing (`20240305`, `2024-03-05`, `5 de març 2025`, `10 d'oct. 2025`…)
+* Optional calibration factor and source label for imported visits
+* Rewritten migration guides
 
 = 1.2.0 =
 * Redesigned dashboard with three tabs: Temporal, Pages, Devices
@@ -110,6 +124,9 @@ GoatCounter [Terms of Service](https://www.goatcounter.com/help/terms) and [Priv
 * Initial release — tracking script injection and settings page
 
 == Upgrade Notice ==
+
+= 1.3.0 =
+Adds a Google Analytics import screen: upload the Looker Studio CSV and the plugin migrates the history to GoatCounter.
 
 = 1.2.0 =
 Major dashboard redesign. Three tabs, five periods, SVG chart, day-of-week distribution.

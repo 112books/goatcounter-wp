@@ -20,6 +20,7 @@ Privacy-friendly analytics via [GoatCounter](https://www.goatcounter.com). No co
 - **Browsers, OS and countries** with percentage bars
 - **Summary metric cards** (total visits, pages, countries, top browser)
 - **Active tab persisted** via localStorage across page reloads
+- **Google Analytics import**: upload a Looker Studio CSV and the plugin sends the historical pageviews to GoatCounter (no terminal, no manual upload)
 - Available in **English and Catalan**
 
 ## Screenshots
@@ -60,13 +61,20 @@ The tracking script is injected automatically in the footer of every page.
 
 ## Migrating from Google Analytics / Site Kit
 
-To switch from Google Analytics (or Google Site Kit) without losing past figures, follow the step-by-step guide: [docs/migrating-from-google-analytics.md](docs/migrating-from-google-analytics.md). It exports GA4 history, converts it with [`tools/ga4-to-goatcounter.py`](tools/ga4-to-goatcounter.py) and imports it into GoatCounter. Imported data is approximate: daily visits per page are kept, but hours, browsers and countries are not.
+To switch from Google Analytics (or Google Site Kit) without losing past figures, follow the step-by-step guide: [docs/migrating-from-google-analytics.md](docs/migrating-from-google-analytics.md). You export the GA4 history from Looker Studio as a CSV and upload it in **Analytics → Import**; the plugin sends the historical pageviews to GoatCounter through the API, so there is no terminal and nothing to upload at goatcounter.com. Imported data is approximate: daily visits per page are kept, but hours, browsers and countries are not.
 
 ## Privacy
 
 GoatCounter does not use cookies, does not track personal data, and does not require a GDPR consent banner. All analytics data is stored on GoatCounter's servers (or your own if self-hosted).
 
 ## Changelog
+
+### 1.3.0
+- **Import from Google Analytics**: upload a GA4/Looker Studio CSV in *Analytics → Import* and the plugin sends historical pageviews to GoatCounter via the API (`created_at` in the past)
+- Batched upload with progress bar, API rate-limit aware, resumable if the tab is closed
+- Automatic column detection (English, Catalan, Spanish) and date parsing (`20240305`, `2024-03-05`, `5 de març 2025`, `10 d'oct. 2025`…)
+- Optional calibration factor and source label for imported visits
+- Rewritten migration guides (no terminal needed)
 
 ### 1.2.0
 - Redesigned dashboard with three tabs: Temporal, Pages, Devices
@@ -122,6 +130,7 @@ Analítica respectuosa amb la privacitat mitjançant [GoatCounter](https://www.g
 - **Navegadors, SO i països** amb barres de percentatge
 - **Targetes de resum** (visites totals, pàgines, països, navegador principal)
 - **Pestanya activa recordada** via localStorage entre recàrregues
+- **Importació de Google Analytics**: puja un CSV de Looker Studio i el plugin envia l'històric de visites a GoatCounter (sense terminal ni pujades manuals)
 - Disponible en **català i anglès**
 
 ## Requisits
@@ -152,7 +161,7 @@ L'script de seguiment s'injecta automàticament al footer de totes les pàgines.
 
 ## Migrar des de Google Analytics / Site Kit
 
-Per deixar Google Analytics (o Google Site Kit) sense perdre les xifres anteriors, segueix la guia pas a pas: [docs/migracio-google-analytics.md](docs/migracio-google-analytics.md). Explica com exportar l'històric de GA4, convertir-lo amb [`tools/ga4-to-goatcounter.py`](tools/ga4-to-goatcounter.py) i importar-lo a GoatCounter. Les dades importades són aproximades: es conserven les visites per pàgina i per dia, però no les hores, els navegadors ni els països.
+Per deixar Google Analytics (o Google Site Kit) sense perdre les xifres anteriors, segueix la guia pas a pas: [docs/migracio-google-analytics.md](docs/migracio-google-analytics.md). Exportes l'històric de GA4 des de Looker Studio en un CSV i el puges a **Analytics → Importa**; el plugin envia les visites històriques a GoatCounter per l'API, sense terminal ni res a pujar a goatcounter.com. Les dades importades són aproximades: es conserven les visites per pàgina i per dia, però no les hores, els navegadors ni els països.
 
 ## Privacitat
 

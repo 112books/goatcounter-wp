@@ -16,12 +16,13 @@ Guia pas a pas per deixar de fer servir Google Analytics (o Google Site Kit) i p
 | 2 | Apuntar la data d'inici de GoatCounter | — |
 | 3 | Exportar l'històric de GA4 fins al dia anterior | Looker Studio o GA4 |
 | 4 | (Opcional) Calcular el factor de calibratge | — |
-| 5 | Convertir el CSV al format de GoatCounter | Ordinador (Python) |
-| 6 | Importar el fitxer a GoatCounter | goatcounter.com |
-| 7 | Comprovar les xifres | GoatCounter |
-| 8 | Desactivar Site Kit / Google Analytics | WordPress |
+| 5 | Pujar el CSV a **Analytics → Importa** | WordPress |
+| 6 | Comprovar les xifres | GoatCounter |
+| 7 | Desactivar Site Kit / Google Analytics | WordPress |
 
 L'ordre és important: **primer** comença a comptar GoatCounter, **després** s'importa el passat fins al dia anterior. D'aquesta manera no hi ha cap dia comptat dues vegades ni cap dia buit.
+
+La importació la fa el propi plugin amb el token de l'API que ja tens configurat. No cal terminal, ni Python, ni pujar cap fitxer a goatcounter.com.
 
 ---
 
@@ -31,12 +32,11 @@ Necessites:
 
 - **Accés a la propietat de Google Analytics 4** del web, com a mínim amb el rol *Lector*. Si fins ara feies servir Site Kit, la propietat és la que surt a *Site Kit → Configuració → Analytics*.
 - **Un compte de GoatCounter** amb el web creat. És gratuït per a ús no comercial i webs petits: <https://www.goatcounter.com>.
-- **Python 3** per executar el conversor. Al macOS i a la majoria de Linux ja hi és. Ho pots comprovar amb `python3 --version`.
-- El fitxer [`tools/ga4-to-goatcounter.py`](../tools/ga4-to-goatcounter.py) d'aquest repositori.
+- **El plugin configurat** (codi de lloc i token API) i activat al web, de manera que ja estigui comptant visites.
 
 **Desactivar Site Kit no esborra res de Google Analytics.** Site Kit només connecta el WordPress amb Google, i les dades es queden a la propietat GA4. Per tant, l'exportació es pot fer abans o després de desactivar-lo. El que **no** s'ha de fer és esborrar la propietat GA4 fins que tinguis l'exportació feta i guardada.
 
-> Universal Analytics (l'antic GA, amb ID `UA-…`) ja no existeix: Google en va esborrar les dades l'1 de juliol de 2024. Si en tens exportacions antigues en CSV, també les pots convertir indicant-ne les columnes (vegeu [Problemes freqüents](#problemes-freqüents)).
+> Universal Analytics (l'antic GA, amb ID `UA-…`) ja no existeix: Google en va esborrar les dades l'1 de juliol de 2024. Si en tens exportacions antigues en CSV, també les pots importar sempre que tinguin les columnes de data, pàgina i visites.
 
 ---
 
@@ -70,7 +70,7 @@ Looker Studio llegeix les dades agregades de GA4. **No està afectat pel períod
    - **Interval de dates:** *Personalitzat*. Des del dia en què es va crear la propietat GA4 fins al **dia anterior a la data d'inici de GoatCounter**.
 6. Fes clic als **tres punts ⋮** de la taula → **Exporta** → **CSV** → *Exporta*.
 
-Amb molts anys o moltes pàgines, exporta **un any per fitxer**: canvia l'interval de dates i torna a exportar. Cada fitxer es converteix i s'importa per separat.
+Amb molts anys o moltes pàgines, exporta **un any per fitxer**: canvia l'interval de dates i torna a exportar. Cada fitxer s'importa per separat des del plugin.
 
 ### Opció B: Explora, dins de GA4 (només els últims 2 o 14 mesos)
 
@@ -103,60 +103,53 @@ Exemple: GoatCounter compta 1.380 visites i GA4 1.000 sessions → `factor = 1.3
 
 Amb aquest factor, les xifres importades quedaran a la mateixa escala que les noves, i les comparatives entre anys seran més justes. Si no el calcules, s'importen les xifres de GA tal qual (factor 1). Sigui quin sigui el cas, **deixa'n constància a l'informe**.
 
-## 5. Convertir el CSV
+## 5. Importar des del WordPress
 
-Obre el Terminal a la carpeta on tens el conversor i el CSV exportat:
+1. Ves a **Analytics → Importa**.
+2. **Fitxer CSV**: arrossega o tria el fitxer exportat de Looker Studio (o de GA4). Admet `.csv`, `.txt` i `.csv.gz` de fins a 25 MB.
+3. **Últim dia a importar**: el dia anterior a la data d'inici de GoatCounter. És el guarda que evita dies duplicats. Les files posteriors es descarten.
+4. **Factor de calibratge** (opcional): el del pas 4. Deixa-ho a `1` si no l'has calculat.
+5. **Marca de procedència** (opcional): per defecte `Google Analytics (importat)`. És el text que sortirà com a procedència (*referrer*) de cada visita importada, perquè es vegi quina part ve de la importació.
+6. Fes clic a **Analitza el fitxer**. El plugin llegeix el CSV i mostra un resum:
 
-```bash
-python3 ga4-to-goatcounter.py export-ga4.csv importacio-goatcounter.csv.gz --until 2026-12-10
-```
+   ```
+   Visites a importar    48.211
+   Pàgines                  312
+   Dies                    1.733
+   Període     2022-03-14 → 2026-12-10
+   Files saltades              4
+   Peticions a l'API         193
+   ```
 
-- `--until`: l'últim dia que s'importa, és a dir, el **dia anterior** a la data d'inici de GoatCounter. Protegeix contra dies duplicats encara que l'exportació inclogui massa dies.
-- `--factor 1.38`: aplica el factor de calibratge del pas 4 (opcional).
-- `--since 2023-01-01`: per importar només a partir d'una data (opcional).
-- Si el fitxer de sortida acaba en `.gz`, es comprimeix. És recomanable, perquè ocupa molt menys.
+   Les files saltades (*skipped*) són normalment la fila de totals de GA o les pàgines `(not set)`. És normal.
+7. Revisa el resum i fes clic a **Importa les visites**.
 
-El conversor escriu un resum com aquest:
+La importació va per lots de 250 visites i respecta el límit de peticions de l'API (4 per segon). Per a unes 50.000 visites triga **un parell de minuts**. La barra de progrés mostra quantes visites s'han enviat.
 
-```
-Wrote 48211 pageviews for 312 pages, 2022-03-14 → 2026-12-10, to importacio-goatcounter.csv.gz (4 rows skipped)
-```
+**Deixa la pestanya oberta fins que acabi.** Si la tanques o es talla la connexió, no passa res: les visites ja enviades es queden, i en tornar a **Analytics → Importa** veuràs un avís *"Hi ha una importació a mitges"* amb un botó per **reprendre-la** on ho va deixar. No tornis a pujar el fitxer des de zero: les visites enviades es comptarien dues vegades.
 
-Les files saltades (*skipped*) són normalment la fila de totals de GA o pàgines `(not set)`. És normal.
-
-**Com queden marcades les dades importades:** cada visita importada té com a procedència (*referrer*) el text **"Google Analytics (importat)"**. A GoatCounter es veu clarament quina part de cada període ve de la importació. Si no ho vols, afegeix `--mark ""`.
-
-## 6. Importar a GoatCounter
+Quan acaba, GoatCounter pot trigar fins a 10 segons a mostrar les noves xifres al tauler.
 
 > ⚠️ **No hi ha cap botó per desfer una importació.** L'única manera d'eliminar-la és esborrar **totes** les dades del web, incloses les reals. Per això:
 > - fes la importació **poc després d'activar GoatCounter**, quan encara hi ha poques dades reals, o bé
-> - fes primer una **prova en un web de proves**. A GoatCounter: *Settings → Sites → Add new site*, importa-hi el fitxer, comprova-ho i després repeteix-ho al web real.
+> - fes primer una **prova en un web de proves**. A GoatCounter: *Settings → Sites → Add new site*, importa-hi el mateix fitxer, comprova-ho, i després repeteix-ho al web real.
 
-1. Entra a GoatCounter i ves a **Settings → Export/import**. L'adreça és `https://EL-TEU-CODI.goatcounter.com/settings/export`.
-2. A l'apartat **Import from CSV**, tria el fitxer (`.csv` o `.csv.gz`, màxim 500 MB).
-3. **NO marquis** *"Clear all existing pageviews"*: esborraria totes les dades actuals.
-4. Fes clic a **Start import**.
+Si tens diversos fitxers (un per any), importa'ls un darrere l'altre. Cada importació **s'afegeix** a les dades existents: comença pel més antic.
 
-La importació es fa en segon pla. GoatCounter t'envia un correu quan acaba, amb el nombre de files importades i els errors, si n'hi ha. Les estadístiques poden trigar uns minuts a actualitzar-se.
+## 6. Comprovar les xifres
 
-Si tens diversos fitxers (un per any), importa'ls un rere l'altre. Cada importació s'**afegeix** a les dades que ja hi ha.
+1. Al tauler de GoatCounter, tria un mes antic (per exemple, el mateix mes de l'any passat) i compara el total amb GA4. Si has fet servir el factor, multiplica la xifra de GA4 pel factor abans de comparar.
+2. A **Referrers** hi ha de sortir "Google Analytics (importat)" als períodes importats.
+3. Comprova que el dia del canvi no hi hagi ni un pic doble ni un buit.
 
-> A la mateixa pàgina hi ha l'opció **"Totals from Google Analytics"**. **No és la que necessites:** importa només el total per pàgina, sense dates, i aquestes xifres no surten als gràfics ni als informes. Només serveix per al comptador públic de visites.
+El tauler del plugin dins de WordPress mostra com a màxim el darrer any (365 dies). Per a períodes més antics o comparatives interanuals, fes servir el tauler de goatcounter.com, que accepta qualsevol rang.
 
-## 7. Comprovar les xifres
+## 7. Desactivar Site Kit / Google Analytics
 
-1. Al tauler de GoatCounter, tria un mes antic (per exemple, el mateix mes de l'any passat) i compara el total amb el de GA4. Si has fet servir `--factor`, multiplica la xifra de GA4 pel factor abans de comparar.
-2. A **Referrers** hi ha d'aparèixer "Google Analytics (importat)" en els períodes importats.
-3. Comprova que el dia de canvi no tingui un pic doble ni un forat.
-
-El tauler del plugin dins del WordPress mostra com a màxim l'últim any (365 dies). Per a informes de períodes més antics o comparatives entre anys, fes servir el tauler de goatcounter.com, que permet triar qualsevol interval de dates.
-
-## 8. Desactivar Site Kit / Google Analytics
-
-1. **WordPress → Extensions →** desactiva **Site Kit by Google** i, si vols, elimina'l.
-2. Comprova que no quedi cap altre codi de GA al web. Pot venir del tema, d'una extensió de capçaleres o de Tag Manager. Mira el codi font de la portada (Ctrl+U o Cmd+Opció+U) i busca `gtag`, `googletagmanager` o `G-`.
-3. Si ja no queda cap eina de Google que posi cookies, és possible que el bàner de cookies ja no faci falta, o que se'n pugui simplificar el text. Revisa-ho segons les altres eines que facis servir.
-4. **Guarda els CSV exportats** (els originals de GA4 i els convertits) juntament amb la documentació del web. Són la còpia de seguretat de l'històric. La propietat GA4 es pot mantenir uns mesos com a arxiu abans d'esborrar-la.
+1. **WordPress → Plugins →** desactiva **Site Kit by Google**, i esborra'l si vols.
+2. Assegura't que no queda cap altre codi de GA al web. Pot venir del tema, d'un plugin de capçalera o de Tag Manager. Mira el codi font de la portada (Ctrl+U o Cmd+Opció+U) i busca `gtag`, `googletagmanager` o `G-`.
+3. Si ja no queda cap eina de Google que posi cookies, potser el bàner de cookies ja no cal, o es pot simplificar el text. Revisa-ho segons les altres eines que facis servir.
+4. **Guarda els CSV** (els originals de GA4) amb la documentació del web. Són la còpia de seguretat de l'històric. Pots mantenir la propietat GA4 uns mesos com a arxiu abans d'esborrar-la.
 
 ---
 
@@ -164,38 +157,49 @@ El tauler del plugin dins del WordPress mostra com a màxim l'últim any (365 di
 
 | Dada | Es conserva? | Notes |
 |---|---|---|
-| Visites per pàgina i per dia | ✅ | Aproximades: sessions de GA4, amb el factor de calibratge si l'has aplicat |
-| Totals per mes / any | ✅ | Per a informes anuals i comparatives |
-| Pàgines més visitades | ✅ | |
-| Hora de la visita | ❌ | Repartides uniformement al llarg de cada dia (UTC) |
-| Procedència (referrers) | ❌ | Totes surten com a "Google Analytics (importat)" |
+| Visites per pàgina i per dia | ✅ | Aproximat: sessions de GA4, escalades pel factor si l'has fet servir |
+| Totals mensuals / anuals | ✅ | Per a informes i comparatives |
+| Pàgines més vistes | ✅ | |
+| Hora de la visita | ❌ | Repartida uniformement dins de cada dia (UTC) |
+| Procedència | ❌ | Totes apareixen com a "Google Analytics (importat)" |
 | Navegadors, sistemes, pantalles | ❌ | |
 | Països | ❌ | |
-| Títol de la pàgina | ❌ | GoatCounter l'agafa de les visites noves |
+| Títol de la pàgina | ❌ | GoatCounter el treu de les visites noves |
 
-**Text suggerit per als informes:**
+**Redactat suggerit per als informes:**
 
-> *Les dades anteriors al [data d'inici] provenen de Google Analytics i s'han importat a GoatCounter de manera aproximada (sessions per pàgina i dia[, ajustades amb un factor de X]). Les diferències de metodologia entre totes dues eines fan que les comparatives entre aquests períodes siguin orientatives.*
+> *Les xifres anteriors al [data d'inici] provenen de Google Analytics i es van importar a GoatCounter de manera aproximada (sessions per pàgina i dia[, ajustades per un factor de X]). Com que les dues eines mesuren de manera diferent, les comparatives entre aquests períodes són orientatives.*
 
 ---
 
 ## Problemes freqüents
 
-**"Could not find the date column" (o path / count).** L'exportació té les columnes amb un altre nom, per exemple si l'idioma de Looker o GA és diferent. El missatge mostra els noms que ha trobat. Indica'ls tu mateix:
+**"No s'ha trobat la columna de data" (o pàgina / visites).** L'exportació fa servir uns altres noms de columna, per exemple perquè Looker o GA estan en un altre idioma. El missatge llista les columnes que ha trobat. Torna a exportar amb les columnes **Data**, **Ruta de la pàgina i classe de pantalla** i **Sessions**.
+
+**No reconeix les dates.** El plugin accepta dates com `20240305`, `2024-03-05`, `05/03/2024`, `Mar 5, 2024`, `5 de març 2025`, `10 d'oct. 2025` i `5 de marzo de 2025` — en anglès, català i castellà, amb el mes sencer o abreujat, segons l'idioma de l'informe de Looker Studio. Si Looker exporta un altre format, canvia el tipus del camp *Data* a la taula: clica la icona del camp → *Tipus → Data (YYYYMMDD)*.
+
+**"El fitxer supera els 25 MB" o "El fitxer és massa gran per al límit del servidor".** Exporta **un any per fitxer** i importa'ls d'un en un.
+
+**"Totes les files són posteriors a l'últim dia a importar".** La data d'inici de GoatCounter és anterior a totes les dades del CSV. Revisa el camp *Últim dia a importar*.
+
+**"La sessió d'importació ha caducat".** Ha passat més de 24 h des de l'anàlisi, o s'ha esborrat el fitxer temporal. Torna a analitzar el fitxer.
+
+**"GoatCounter ha refusat el lot".** El token API pot haver caducat o no tenir permís per comptar visites. Comprova'l a *Analytics → Configuració*. Les visites ja enviades es mantenen.
+
+**Pàgines duplicades amb i sense barra final (`/contacte` i `/contacte/`).** GoatCounter desa la ruta tal com arriba, i WordPress normalment posa barra final. Si l'exportació de GA no la inclou, les pàgines antigues i les noves sortiran per separat. Revisa les dues versions a GoatCounter.
+
+**Una fila "(other)" a GA4.** GA4 agrupa les pàgines de poc trànsit quan hi ha massa combinacions pàgina/dia. Exporta períodes més curts (un any o un trimestre per fitxer). El plugin salta aquesta fila.
+
+**He importat el mateix fitxer dues vegades.** Les visites estan duplicades. L'única solució és *Clear all existing pageviews* (que també esborra les dades reals) i tornar-ho a importar tot. Per això val la pena provar-ho abans en un web de proves.
+
+---
+
+## Alternativa avançada (línia de comandes)
+
+Si prefereixes generar el fitxer de GoatCounter fora del WordPress (per exemple, per importar-lo manualment a goatcounter.com o per treballar sense connexió), al repositori hi ha el conversor [`tools/ga4-to-goatcounter.py`](../tools/ga4-to-goatcounter.py):
 
 ```bash
-python3 ga4-to-goatcounter.py export.csv sortida.csv.gz \
-  --date-col "Data" --path-col "Ruta de la pàgina" --count-col "Sessions"
+python3 ga4-to-goatcounter.py export-ga4.csv importacio-goatcounter.csv.gz --until 2026-12-10
 ```
 
-**"unrecognised date".** El conversor accepta dates com `20240305`, `2024-03-05`, `05/03/2024`, `Mar 5, 2024`, `5 Mar 2024`, `5 de març 2025` i `5 de marzo de 2025`. És a dir, les dates en anglès, català i castellà que exporta Looker Studio segons l'idioma de l'informe, amb el mes complet o abreujat. Si Looker exporta un altre format, canvia el tipus del camp *Data* a la taula: fes clic a la icona del camp → *Tipus → Data (AAAAMMDD)*.
-
-Els noms de columna també es detecten sols en anglès, català i castellà (*Data*, *Camí de la pàgina i classe de pantalla*, *Sessions*…). Si no els troba, el missatge d'error mostra els noms que ha llegit i els pots indicar amb `--date-col`, `--path-col` i `--count-col`.
-
-**Pàgines duplicades amb i sense barra final (`/contacte` i `/contacte/`).** GoatCounter guarda la ruta tal com arriba, i el WordPress normalment fa servir la barra final. Si l'exportació de GA no la porta, les pàgines antigues i les noves sortiran separades. Revisa les dues versions a GoatCounter.
-
-**Una fila "(other)" a GA4.** GA4 agrupa les pàgines poc visitades quan hi ha moltes combinacions de pàgina i dia. Exporta per períodes més curts (un any o un trimestre per fitxer). El conversor salta aquesta fila.
-
-**El correu de GoatCounter diu que hi ha errors.** Normalment es deuen a files mal formades. Comprova que el fitxer que has pujat és el que ha generat el conversor (el que comença per `2Path,Title,…`) i no l'exportació original de GA.
-
-**He importat dues vegades el mateix fitxer.** Les visites s'han duplicat. L'única solució és *Clear all existing pageviews* (que també esborra les dades reals) i tornar a importar-ho tot. Per això convé fer primer la prova en un web de proves.
+Genera un CSV en el format d'exportació de GoatCounter, que es pot pujar a *GoatCounter → Settings → Export/import → Import from CSV* (sense marcar *"Clear all existing pageviews"*). Fa la mateixa aproximació que el plugin, però amb dos passos manuals més.
