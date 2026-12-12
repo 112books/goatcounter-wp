@@ -4,7 +4,7 @@ Tags: analytics, statistics, privacy, goatcounter, gdpr
 Requires at least: 6.0
 Tested up to: 7.0
 Requires PHP: 7.4
-Stable tag: 1.3.1
+Stable tag: 1.3.2
 License: GPL-2.0-or-later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -94,6 +94,9 @@ GoatCounter [Terms of Service](https://www.goatcounter.com/help/terms) and [Priv
 4. Settings page with step-by-step setup instructions
 
 == Changelog ==
+
+= 1.3.2 =
+* El filtre per any no es queda encallat en un sol any si la consulta a l'API falla: ara no desa el valor de recanvi en caché
 
 = 1.3.1 =
 * Filtre per any a la pantalla d'Estadístiques: tria qualsevol any natural (2023, 2024, 2025…)

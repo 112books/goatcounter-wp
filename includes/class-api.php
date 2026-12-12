@@ -124,8 +124,12 @@ class GCWP_API {
         }
         $anys = array_keys( $anys );
         rsort( $anys );
+
+        // Si la consulta falla no es desa res: el valor de recanvi (l'any en
+        // curs) no s'ha de quedar en caché mitja hora, perquè llavors la
+        // pantalla ensenyaria un sol any tot i tenir-ne més.
         if ( empty( $anys ) ) {
-            $anys = [ (int) gmdate( 'Y' ) ];
+            return [ (int) gmdate( 'Y' ) ];
         }
 
         set_transient( 'gcwp_years', $anys, 30 * MINUTE_IN_SECONDS );
