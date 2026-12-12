@@ -59,6 +59,13 @@ class GCWP_API {
     }
 
     private function date_range( $period ) {
+        // Un any concret (2025): de l'1 de gener al 31 de desembre.
+        if ( preg_match( '/^\d{4}$/', (string) $period ) ) {
+            return [
+                'start' => $period . '-01-01',
+                'end'   => ( (int) $period + 1 ) . '-01-01',
+            ];
+        }
         $end = gmdate( 'Y-m-d', strtotime( '+1 day' ) );
         switch ( $period ) {
             case 'day':     $start = gmdate( 'Y-m-d' ); break;
@@ -89,5 +96,39 @@ class GCWP_API {
 
     public function get_locations( $period = 'week' ) {
         return $this->get( '/stats/locations', array_merge( $this->date_range( $period ), [ 'limit' => 15 ] ) );
+    }
+
+    /**
+     * Anys que tenen alguna visita, del més recent al més antic.
+     *
+     * Una memòria anual es fa sobre un any natural, no sobre els últims 365
+     * dies. L'API torna una entrada per cada data del rang encara que no tingui
+     * visites, així que només compten les que en tenen.
+     */
+    public function get_years() {
+        $cache = get_transient( 'gcwp_years' );
+        if ( is_array( $cache ) && ! empty( $cache ) ) {
+            return $cache;
+        }
+
+        $data = $this->get( '/stats/total', [
+            'start' => '2000-01-01',
+            'end'   => gmdate( 'Y-m-d', strtotime( '+1 day' ) ),
+        ] );
+
+        $anys = [];
+        foreach ( (array) ( $data['stats'] ?? [] ) as $dia ) {
+            if ( ! empty( $dia['day'] ) && ( (int) ( $dia['daily'] ?? 0 ) ) > 0 ) {
+                $anys[ (int) substr( $dia['day'], 0, 4 ) ] = true;
+            }
+        }
+        $anys = array_keys( $anys );
+        rsort( $anys );
+        if ( empty( $anys ) ) {
+            $anys = [ (int) gmdate( 'Y' ) ];
+        }
+
+        set_transient( 'gcwp_years', $anys, 30 * MINUTE_IN_SECONDS );
+        return $anys;
     }
 }

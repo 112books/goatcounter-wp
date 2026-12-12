@@ -4,7 +4,7 @@ Tags: analytics, statistics, privacy, goatcounter, gdpr
 Requires at least: 6.0
 Tested up to: 7.0
 Requires PHP: 7.4
-Stable tag: 1.3.0
+Stable tag: 1.3.1
 License: GPL-2.0-or-later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -94,6 +94,11 @@ GoatCounter [Terms of Service](https://www.goatcounter.com/help/terms) and [Priv
 4. Settings page with step-by-step setup instructions
 
 == Changelog ==
+
+= 1.3.1 =
+* Filtre per any a la pantalla d'Estadístiques: tria qualsevol any natural (2023, 2024, 2025…)
+* Només surten els anys que tenen visites
+* El gràfic mensual, el títol i el rang de dates segueixen l'any triat
 
 = 1.3.0 =
 * New screen **Analytics → Import** to migrate the Google Analytics history without a terminal

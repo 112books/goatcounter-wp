@@ -77,6 +77,13 @@ class GCWP_Admin {
         <div class="wrap gcwp-wrap">        <style>
             .gcwp-period-nav--pages { margin: 0 0 .75rem; }
             .gcwp-period-hint { color:#6b7280; font-size:12px; margin: -.25rem 0 1rem; }
+            .gcwp-year-nav { display:flex; gap:.35rem; align-items:center; flex-wrap:wrap; margin:-.35rem 0 1rem; }
+            .gcwp-year-label { color:#6b7280; font-size:12px; margin-right:.15rem; }
+            .gcwp-year-opt { padding:.2rem .6rem; border-radius:999px; border:1px solid #d1d5db; color:#374151; text-decoration:none; font-size:12px; line-height:1.6; }
+            .gcwp-year-opt:hover { border-color:#D51F17; color:#D51F17; }
+            .gcwp-year-opt.active { background:#D51F17; border-color:#D51F17; color:#fff; }
+            .gcwp-year-clear { font-size:11px; color:#6b7280; text-decoration:none; margin-left:.35rem; }
+            .gcwp-year-clear:hover { color:#D51F17; }
         </style>
 
             <h1>GoatCounter — Configuració</h1>
@@ -124,6 +131,13 @@ class GCWP_Admin {
             echo '<div class="wrap gcwp-wrap">        <style>
             .gcwp-period-nav--pages { margin: 0 0 .75rem; }
             .gcwp-period-hint { color:#6b7280; font-size:12px; margin: -.25rem 0 1rem; }
+            .gcwp-year-nav { display:flex; gap:.35rem; align-items:center; flex-wrap:wrap; margin:-.35rem 0 1rem; }
+            .gcwp-year-label { color:#6b7280; font-size:12px; margin-right:.15rem; }
+            .gcwp-year-opt { padding:.2rem .6rem; border-radius:999px; border:1px solid #d1d5db; color:#374151; text-decoration:none; font-size:12px; line-height:1.6; }
+            .gcwp-year-opt:hover { border-color:#D51F17; color:#D51F17; }
+            .gcwp-year-opt.active { background:#D51F17; border-color:#D51F17; color:#fff; }
+            .gcwp-year-clear { font-size:11px; color:#6b7280; text-decoration:none; margin-left:.35rem; }
+            .gcwp-year-clear:hover { color:#D51F17; }
         </style>
 <div class="gcwp-notice">'
                . '⚙️ Configura el codi de lloc i el token API a <a href="' . esc_url( $settings_url ) . '">Configuració</a>.'
@@ -135,6 +149,16 @@ class GCWP_Admin {
         // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- read-only view filter, no state change.
         $period = isset( $_GET['period'] ) && in_array( $_GET['period'], $valid, true )
                 ? sanitize_key( $_GET['period'] ) : 'week';
+
+        // Filtre per any natural (2025, 2024...). Té prioritat sobre el període
+        // mòbil: és el que es fa servir per a les memòries anuals.
+        // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- read-only view filter.
+        $any = isset( $_GET['any'] ) ? absint( $_GET['any'] ) : 0;
+        if ( $any < 2000 || $any > (int) gmdate( 'Y' ) ) {
+            $any = 0;
+        } else {
+            $period = (string) $any;
+        }
 
         $periods = [
             'day'     => [ 'label' => 'Avui',       'sub' => '24h' ],
@@ -170,6 +194,13 @@ class GCWP_Admin {
         <div class="wrap gcwp-wrap">        <style>
             .gcwp-period-nav--pages { margin: 0 0 .75rem; }
             .gcwp-period-hint { color:#6b7280; font-size:12px; margin: -.25rem 0 1rem; }
+            .gcwp-year-nav { display:flex; gap:.35rem; align-items:center; flex-wrap:wrap; margin:-.35rem 0 1rem; }
+            .gcwp-year-label { color:#6b7280; font-size:12px; margin-right:.15rem; }
+            .gcwp-year-opt { padding:.2rem .6rem; border-radius:999px; border:1px solid #d1d5db; color:#374151; text-decoration:none; font-size:12px; line-height:1.6; }
+            .gcwp-year-opt:hover { border-color:#D51F17; color:#D51F17; }
+            .gcwp-year-opt.active { background:#D51F17; border-color:#D51F17; color:#fff; }
+            .gcwp-year-clear { font-size:11px; color:#6b7280; text-decoration:none; margin-left:.35rem; }
+            .gcwp-year-clear:hover { color:#D51F17; }
         </style>
 
 
@@ -197,6 +228,23 @@ class GCWP_Admin {
                 </a>
             <?php endforeach; ?>
         </nav>
+
+        <!-- Year selector -->
+        <?php $anys = $api->get_years(); ?>
+        <?php if ( ! empty( $anys ) ) : ?>
+        <nav class="gcwp-year-nav" aria-label="Filtre per any">
+            <span class="gcwp-year-label">Any:</span>
+            <?php foreach ( $anys as $y ) :
+                $url    = esc_url( add_query_arg( [ 'period' => false, 'any' => $y ] ) );
+                $active = ( (string) $period === (string) $y ) ? ' active' : '';
+                ?>
+                <a href="<?php echo esc_url( $url ); ?>" class="gcwp-year-opt<?php echo esc_attr( $active ); ?>"><?php echo esc_html( $y ); ?></a>
+            <?php endforeach; ?>
+            <?php if ( preg_match( '/^\d{4}$/', (string) $period ) ) : ?>
+                <a href="<?php echo esc_url( add_query_arg( [ 'any' => false ] ) ); ?>" class="gcwp-year-clear">&times; treu el filtre</a>
+            <?php endif; ?>
+        </nav>
+        <?php endif; ?>
 
         <!-- Metric cards -->
         <div class="gcwp-metrics">
@@ -314,10 +362,15 @@ class GCWP_Admin {
         <!-- ═══ VIEW: PÀGINES ═══════════════════════════════ -->
         <div id="gcwp-view-pagines" class="gcwp-panel" data-panel="pagines" style="display:none">
             <?php
-            $rmap = [ 'day' => 0, 'week' => 6, 'month' => 30, 'quarter' => 90, 'year' => 365 ];
-            $days = $rmap[$period] ?? 7;
-            $pf   = gmdate( 'Y-m-d', strtotime( '-' . $days . ' days' ) );
-            $pt   = gmdate( 'Y-m-d' );
+            if ( preg_match( '/^\d{4}$/', (string) $period ) ) {
+                $pf = $period . '-01-01';
+                $pt = $period . '-12-31';
+            } else {
+                $rmap = [ 'day' => 0, 'week' => 6, 'month' => 30, 'quarter' => 90, 'year' => 365 ];
+                $days = $rmap[$period] ?? 7;
+                $pf   = gmdate( 'Y-m-d', strtotime( '-' . $days . ' days' ) );
+                $pt   = gmdate( 'Y-m-d' );
+            }
             echo '<div class="gcwp-period-hint">Període: ' . esc_html( $pf ) . ' → ' . esc_html( $pt ) . '</div>';
             ?>
 
@@ -524,7 +577,7 @@ class GCWP_Admin {
             foreach ( $weeks as $date => $count ) {
                 $data[ gmdate( 'd/m', strtotime( $date ) ) ] = $count;
             }
-        } elseif ( $period === 'year' ) {
+        } elseif ( $period === 'year' || preg_match( '/^\d{4}$/', (string) $period ) ) {
             $months = [];
             foreach ( $daily_stats as $s ) {
                 if ( ! isset( $s['day'] ) ) continue;
@@ -670,6 +723,9 @@ class GCWP_Admin {
     }
 
     private function chart_title( $period ) {
+        if ( preg_match( '/^\d{4}$/', (string) $period ) ) {
+            return 'Visites per mes (' . $period . ')';
+        }
         return [
             'day'     => 'Visites per hora (avui)',
             'week'    => 'Visites per dia (darrers 7 dies)',
