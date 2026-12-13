@@ -60,6 +60,45 @@ class GCWP_Import {
 		add_action( 'wp_ajax_gcwp_import_analyse', [ $this, 'ajax_analyse' ] );
 		add_action( 'wp_ajax_gcwp_import_batch',   [ $this, 'ajax_batch' ] );
 		add_action( 'wp_ajax_gcwp_import_abort',   [ $this, 'ajax_abort' ] );
+		add_action( 'admin_enqueue_scripts',       [ $this, 'localize_i18n' ], 20 );
+	}
+
+	/**
+	 * Localitza les cadenes del JS d'importació.
+	 *
+	 * El handle `gcwp-import` el registra `GCWP_Admin::enqueue_assets()` amb la
+	 * prioritat per defecte (10), així que amb prioritat 20 ja està disponible.
+	 */
+	public function localize_i18n( $hook ) {
+		if ( strpos( (string) $hook, 'goatcounter-wp-import' ) === false ) {
+			return;
+		}
+		if ( ! wp_script_is( 'gcwp-import', 'registered' ) && ! wp_script_is( 'gcwp-import', 'enqueued' ) ) {
+			return;
+		}
+		wp_localize_script( 'gcwp-import', 'gcwpImportI18n', array(
+			'chooseCsv'        => __( 'Please choose the CSV file exported from Google Analytics.', 'linuxbcn-analytics-for-goatcounter' ),
+			'couldNotAnalyse'  => __( 'Could not analyse the file.', 'linuxbcn-analytics-for-goatcounter' ),
+			'labelVisits'      => __( 'Visits to import', 'linuxbcn-analytics-for-goatcounter' ),
+			'labelPages'       => __( 'Pages', 'linuxbcn-analytics-for-goatcounter' ),
+			'labelDays'        => __( 'Days', 'linuxbcn-analytics-for-goatcounter' ),
+			'labelPeriod'      => __( 'Period', 'linuxbcn-analytics-for-goatcounter' ),
+			'labelFactor'      => __( 'Applied factor', 'linuxbcn-analytics-for-goatcounter' ),
+			'labelSkipped'     => __( 'Skipped rows', 'linuxbcn-analytics-for-goatcounter' ),
+			'skippedHint'      => __( 'total rows or rows without data', 'linuxbcn-analytics-for-goatcounter' ),
+			'labelOutOfPeriod' => __( 'Rows outside the period', 'linuxbcn-analytics-for-goatcounter' ),
+			'outOfPeriodHint'  => __( 'days after the last included day', 'linuxbcn-analytics-for-goatcounter' ),
+			'labelApiCalls'    => __( 'API requests', 'linuxbcn-analytics-for-goatcounter' ),
+			'existingWarn'     => __( 'This site already has %d real visits in GoatCounter over the last 30 days. Imported ones will be added on top and cannot be separated.', 'linuxbcn-analytics-for-goatcounter' ),
+			'importBtn'        => __( 'Import %d visits', 'linuxbcn-analytics-for-goatcounter' ),
+			'sending'          => __( 'Sending visits to GoatCounter… %d%%', 'linuxbcn-analytics-for-goatcounter' ),
+			'stoppedKept'      => __( 'Stopped. Visits already sent remain in GoatCounter.', 'linuxbcn-analytics-for-goatcounter' ),
+			'errorGeneric'     => __( 'Error during import.', 'linuxbcn-analytics-for-goatcounter' ),
+			'doneImported'     => __( 'Done! Imported %d visits. GoatCounter may take up to 10 seconds to display them on the dashboard.', 'linuxbcn-analytics-for-goatcounter' ),
+			'importStopped'    => __( 'Import stopped. Visits already sent remain.', 'linuxbcn-analytics-for-goatcounter' ),
+			'labelLastDay'     => __( 'Last day included', 'linuxbcn-analytics-for-goatcounter' ),
+			'unexpectedResp'   => __( 'Unexpected server response (%d).', 'linuxbcn-analytics-for-goatcounter' ),
+		) );
 	}
 
 	/* ── Pàgina d'administració ─────────────────────────── */
@@ -75,16 +114,24 @@ class GCWP_Import {
 			<div class="gcwp-topbar">
 				<h1>
 					<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#D51F17" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
-					Importa l'històric de Google Analytics
+					<?php esc_html_e( 'Import Google Analytics history', 'linuxbcn-analytics-for-goatcounter' ); ?>
 				</h1>
-				<a class="gcwp-gc-link" href="<?php echo esc_url( $docs_url ); ?>" target="_blank" rel="noopener">Guia completa</a>
+				<a class="gcwp-gc-link" href="<?php echo esc_url( $docs_url ); ?>" target="_blank" rel="noopener"><?php esc_html_e( 'Full guide', 'linuxbcn-analytics-for-goatcounter' ); ?></a>
 			</div>
 
 			<?php if ( ! $api->is_configured() ) : ?>
 
 				<div class="gcwp-notice">
-					⚙️ Primer cal configurar el codi de lloc i el token API a
-					<a href="<?php echo esc_url( $settings_url ); ?>">Configuració</a>.
+					<?php
+					echo wp_kses(
+						sprintf(
+							/* translators: %s: URL to the plugin settings page. */
+							__( '⚙️ First configure your site code and API token in <a href="%s">Settings</a>.', 'linuxbcn-analytics-for-goatcounter' ),
+							esc_url( $settings_url )
+						),
+						array( 'a' => array( 'href' => array() ) )
+					);
+					?>
 				</div>
 
 			<?php else : ?>
@@ -92,58 +139,72 @@ class GCWP_Import {
 				<?php $pending = self::pending(); ?>
 				<?php if ( $pending ) : ?>
 				<div class="gcwp-import-warn" id="gcwp-import-pending">
-					<strong>Hi ha una importació a mitges.</strong>
-					S'han enviat <?php echo esc_html( number_format_i18n( (int) $pending['sent'] ) ); ?> de
-					<?php echo esc_html( number_format_i18n( (int) $pending['total'] ) ); ?> visites.
-					Si tornes a començar de zero, les que ja s'han enviat es comptaran dues vegades.
+					<strong><?php esc_html_e( 'There is an import in progress.', 'linuxbcn-analytics-for-goatcounter' ); ?></strong>
+					<?php
+					echo esc_html(
+						sprintf(
+							/* translators: 1: number of visits already sent, 2: total number of visits. */
+							__( '%1$s of %2$s visits already sent. If you start over, the ones already sent will be counted twice.', 'linuxbcn-analytics-for-goatcounter' ),
+							number_format_i18n( (int) $pending['sent'] ),
+							number_format_i18n( (int) $pending['total'] )
+						)
+					);
+					?>
 					<button type="button" class="button" id="gcwp-import-resume"
 						data-sent="<?php echo esc_attr( (int) $pending['sent'] ); ?>"
-						data-total="<?php echo esc_attr( (int) $pending['total'] ); ?>">Reprèn la importació</button>
+						data-total="<?php echo esc_attr( (int) $pending['total'] ); ?>"><?php esc_html_e( 'Resume import', 'linuxbcn-analytics-for-goatcounter' ); ?></button>
 				</div>
 				<?php endif; ?>
 
 				<div class="gcwp-import-warn">
-					<strong>⚠️ Aquesta acció no es pot desfer.</strong>
-					Les visites importades s'afegeixen a les reals del web i, per treure-les, caldria esborrar <em>totes</em> les dades del lloc a GoatCounter.
-					Si tens dubtes, prova-ho abans en un web de proves.
+					<strong><?php esc_html_e( '⚠️ This action cannot be undone.', 'linuxbcn-analytics-for-goatcounter' ); ?></strong>
+					<?php
+					echo wp_kses(
+						__( 'Imported visits are added on top of your real traffic. To remove them, you would need to delete <em>all</em> data for this site in GoatCounter. If in doubt, try it on a staging site first.', 'linuxbcn-analytics-for-goatcounter' ),
+						array( 'em' => array() )
+					);
+					?>
 				</div>
 
 				<div class="gcwp-block">
 					<div class="gcwp-block-header">
-						<p class="gcwp-block-title">1 · Fitxer exportat de Google Analytics</p>
+						<p class="gcwp-block-title"><?php esc_html_e( '1 · File exported from Google Analytics', 'linuxbcn-analytics-for-goatcounter' ); ?></p>
 					</div>
 
 					<form id="gcwp-import-form" class="gcwp-import-form" novalidate>
 						<div class="gcwp-import-field">
-							<label for="gcwp-import-file">Fitxer CSV</label>
+							<label for="gcwp-import-file"><?php esc_html_e( 'CSV file', 'linuxbcn-analytics-for-goatcounter' ); ?></label>
 							<input type="file" id="gcwp-import-file" name="file" accept=".csv,.txt,.gz,text/csv,application/gzip" />
 							<p class="gcwp-field-help">
-								Exporta'l de Looker Studio amb les columnes <em>Data</em>,
-								<em>Ruta de la pàgina i classe de pantalla</em> i <em>Sessions</em>.
-								També accepta l'exportació CSV de GA4 (Explora → baixa les dades) i fitxers <code>.csv.gz</code>.
+								<?php
+								echo wp_kses(
+									__( 'Export from Looker Studio with columns <em>Date</em>, <em>Page path and screen class</em> and <em>Sessions</em>. Also accepts GA4 CSV exports (Explore → download data) and .csv.gz files.', 'linuxbcn-analytics-for-goatcounter' ),
+									array( 'em' => array() )
+								);
+								?>
 							</p>
 						</div>
 
 						<div class="gcwp-import-grid">
 							<div class="gcwp-import-field">
-								<label for="gcwp-import-until">Últim dia a importar</label>
+								<label for="gcwp-import-until"><?php esc_html_e( 'Last day to import', 'linuxbcn-analytics-for-goatcounter' ); ?></label>
 								<input type="date" id="gcwp-import-until" value="<?php echo esc_attr( $yesterday ); ?>" max="<?php echo esc_attr( $yesterday ); ?>" />
-								<p class="gcwp-field-help">El dia anterior a l'inici de GoatCounter. Els dies posteriors es descarten per no comptar-los dues vegades.</p>
+								<p class="gcwp-field-help"><?php esc_html_e( 'The day before you started using GoatCounter. Rows after this date are dropped to avoid double-counting.', 'linuxbcn-analytics-for-goatcounter' ); ?></p>
 							</div>
 							<div class="gcwp-import-field">
-								<label for="gcwp-import-factor">Factor de calibratge</label>
+								<label for="gcwp-import-factor"><?php esc_html_e( 'Calibration factor', 'linuxbcn-analytics-for-goatcounter' ); ?></label>
 								<input type="number" id="gcwp-import-factor" value="1" min="0.1" max="10" step="0.01" />
-								<p class="gcwp-field-help">Opcional. Multiplica les xifres antigues (p. ex. 1,38 si GoatCounter compta més que GA).</p>
+								<p class="gcwp-field-help"><?php esc_html_e( 'Optional. Multiplies the old numbers (e.g. 1.38 if GoatCounter counts more than GA).', 'linuxbcn-analytics-for-goatcounter' ); ?></p>
 							</div>
 							<div class="gcwp-import-field">
-								<label for="gcwp-import-mark">Marca de procedència</label>
-								<input type="text" id="gcwp-import-mark" value="Google Analytics (importat)" maxlength="200" />
-								<p class="gcwp-field-help">Text que apareixerà com a procedència de cada visita importada.</p>
+								<label for="gcwp-import-mark"><?php esc_html_e( 'Source marker', 'linuxbcn-analytics-for-goatcounter' ); ?></label>
+								<input type="text" id="gcwp-import-mark" value="<?php echo esc_attr__( 'Google Analytics (imported)', 'linuxbcn-analytics-for-goatcounter' ); ?>" maxlength="200" />
+								<p class="gcwp-field-help"><?php esc_html_e( 'Text that will appear as the referrer for each imported visit.', 'linuxbcn-analytics-for-goatcounter' ); ?></p>
 							</div>
 						</div>
 
 						<p class="gcwp-import-actions">
-							<button type="submit" class="button button-primary" id="gcwp-import-analyse">Analitza el fitxer</button>
+							<button type="submit" class="button button-primary" id="gcwp-import-analyse"><?php esc_html_e( 'Analyse file', 'linuxbcn-analytics-for-goatcounter' ); ?></button>
 							<span class="spinner" id="gcwp-import-spinner"></span>
 						</p>
 					</form>
@@ -153,25 +214,25 @@ class GCWP_Import {
 
 				<div id="gcwp-import-preview" class="gcwp-block" hidden>
 					<div class="gcwp-block-header">
-						<p class="gcwp-block-title">2 · Revisió</p>
+						<p class="gcwp-block-title"><?php esc_html_e( '2 · Review', 'linuxbcn-analytics-for-goatcounter' ); ?></p>
 					</div>
 					<div class="gcwp-import-summary" id="gcwp-import-summary"></div>
 					<div class="gcwp-import-warn" id="gcwp-import-exists" hidden></div>
 					<p class="gcwp-import-actions">
-						<button type="button" class="button button-primary" id="gcwp-import-start">Importa les visites</button>
-						<button type="button" class="button" id="gcwp-import-reanalyse">Torna a analitzar</button>
+						<button type="button" class="button button-primary" id="gcwp-import-start"><?php esc_html_e( 'Import visits', 'linuxbcn-analytics-for-goatcounter' ); ?></button>
+						<button type="button" class="button" id="gcwp-import-reanalyse"><?php esc_html_e( 'Re-analyse', 'linuxbcn-analytics-for-goatcounter' ); ?></button>
 					</p>
 				</div>
 
 				<div id="gcwp-import-progress" class="gcwp-block" hidden>
 					<div class="gcwp-block-header">
-						<p class="gcwp-block-title">3 · Importació</p>
+						<p class="gcwp-block-title"><?php esc_html_e( '3 · Import', 'linuxbcn-analytics-for-goatcounter' ); ?></p>
 						<span class="gcwp-block-badge" id="gcwp-import-count">0 / 0</span>
 					</div>
 					<div class="gcwp-progress"><div class="gcwp-progress-bar" id="gcwp-import-bar"></div></div>
 					<p class="gcwp-import-status" id="gcwp-import-status"></p>
 					<p class="gcwp-import-actions">
-						<button type="button" class="button" id="gcwp-import-stop" hidden>Atura</button>
+						<button type="button" class="button" id="gcwp-import-stop" hidden><?php esc_html_e( 'Stop', 'linuxbcn-analytics-for-goatcounter' ); ?></button>
 					</p>
 					<div class="gcwp-import-log" id="gcwp-import-log" hidden></div>
 				</div>
@@ -189,7 +250,7 @@ class GCWP_Import {
 
 		$api = new GCWP_API();
 		if ( ! $api->is_configured() ) {
-			wp_send_json_error( [ 'message' => 'El plugin no està configurat: falta el codi de lloc o el token API.' ], 400 );
+			wp_send_json_error( [ 'message' => __( 'The plugin is not configured: site code or API token missing.', 'linuxbcn-analytics-for-goatcounter' ) ], 400 );
 		}
 
 		$until  = $this->post_date( 'until', gmdate( 'Y-m-d', strtotime( '-1 day' ) ) );
@@ -197,7 +258,7 @@ class GCWP_Import {
 		$factor = $this->post_float( 'factor', 1.0 );
 		$mark   = isset( $_POST['mark'] )
 			? sanitize_text_field( wp_unslash( $_POST['mark'] ) )
-			: 'Google Analytics (importat)';
+			: __( 'Google Analytics (imported)', 'linuxbcn-analytics-for-goatcounter' );
 		$mark   = function_exists( 'mb_substr' ) ? mb_substr( $mark, 0, 200 ) : substr( $mark, 0, 200 );
 		$import_id = isset( $_POST['import_id'] ) ? sanitize_key( wp_unslash( $_POST['import_id'] ) ) : '';
 		$state     = $this->get_state();
@@ -208,7 +269,7 @@ class GCWP_Import {
 		try {
 			if ( $import_id ) {
 				if ( ! $state || ! hash_equals( $state['id'], $import_id ) || ! is_file( $state['raw'] ) ) {
-					throw new Exception( 'La sessió d\'importació ha caducat. Torna a pujar el fitxer.' );
+					throw new Exception( __( 'Import session expired. Please upload the file again.', 'linuxbcn-analytics-for-goatcounter' ) );
 				}
 				$id  = $state['id'];
 				$raw = $state['raw'];
@@ -219,7 +280,7 @@ class GCWP_Import {
 			$summary = $this->analyse_file( $raw, $until, $factor );
 			$data    = $dir . '/' . $id . '.json';
 			if ( false === file_put_contents( $data, wp_json_encode( $summary['rows'] ) ) ) {
-				throw new Exception( 'No s\'ha pogut desar l\'anàlisi al servidor (permisos de la carpeta uploads).' );
+				throw new Exception( __( 'Could not save the analysis on the server (uploads folder permissions).', 'linuxbcn-analytics-for-goatcounter' ) );
 			}
 
 			set_transient( $this->state_key(), [
@@ -263,19 +324,19 @@ class GCWP_Import {
 		$state = $this->get_state();
 		if ( ! $state || ! is_file( $state['data'] ) ) {
 			wp_send_json_error( [
-				'message' => 'La sessió d\'importació ha caducat. Torna a analitzar el fitxer.',
+				'message' => __( 'Import session expired. Please re-analyse the file.', 'linuxbcn-analytics-for-goatcounter' ),
 				'fatal'   => true,
 			], 400 );
 		}
 
 		$api = new GCWP_API();
 		if ( ! $api->is_configured() ) {
-			wp_send_json_error( [ 'message' => 'El plugin ha perdut la configuració del GoatCounter.', 'fatal' => true ], 400 );
+			wp_send_json_error( [ 'message' => __( 'The plugin has lost its GoatCounter configuration.', 'linuxbcn-analytics-for-goatcounter' ), 'fatal' => true ], 400 );
 		}
 
 		$rows = json_decode( (string) file_get_contents( $state['data'] ), true );
 		if ( ! is_array( $rows ) ) {
-			wp_send_json_error( [ 'message' => 'No s\'ha pogut llegir l\'anàlisi desada. Torna a analitzar el fitxer.', 'fatal' => true ], 400 );
+			wp_send_json_error( [ 'message' => __( 'Could not read the saved analysis. Please re-analyse the file.', 'linuxbcn-analytics-for-goatcounter' ), 'fatal' => true ], 400 );
 		}
 
 		$now   = time();
@@ -328,8 +389,13 @@ class GCWP_Import {
 		$response = $api->post( '/count', [ 'hits' => $hits ] );
 		if ( ! $response['ok'] ) {
 			wp_send_json_error( [
-				'message' => 'GoatCounter ha refusat el lot (' . $this->api_error( $response ) . '). '
-					. 'S\'han enviat ' . $sent . ' de ' . (int) $state['total'] . ' visites.',
+				'message' => sprintf(
+					/* translators: 1: API error description, 2: number of visits already sent, 3: total number of visits. */
+					__( 'GoatCounter rejected the batch (%1$s). Sent %2$d of %3$d visits.', 'linuxbcn-analytics-for-goatcounter' ),
+					$this->api_error( $response ),
+					$sent,
+					(int) $state['total']
+				),
 				'sent'    => $sent,
 				'total'   => (int) $state['total'],
 			], 500 );
@@ -367,10 +433,10 @@ class GCWP_Import {
 
 	private function guard() {
 		if ( ! current_user_can( 'manage_options' ) ) {
-			wp_send_json_error( [ 'message' => 'No tens permisos per a aquesta acció.' ], 403 );
+			wp_send_json_error( [ 'message' => __( 'You do not have permission for this action.', 'linuxbcn-analytics-for-goatcounter' ) ], 403 );
 		}
 		if ( ! check_ajax_referer( 'gcwp_import', 'nonce', false ) ) {
-			wp_send_json_error( [ 'message' => 'La pàgina ha caducat. Recarrega-la i torna-ho a provar.' ], 403 );
+			wp_send_json_error( [ 'message' => __( 'The page has expired. Reload it and try again.', 'linuxbcn-analytics-for-goatcounter' ) ], 403 );
 		}
 	}
 
@@ -463,7 +529,7 @@ class GCWP_Import {
 
 	private function store_upload( $dir ) {
 		if ( empty( $_FILES['file'] ) || ! isset( $_FILES['file']['error'] ) ) {
-			throw new Exception( 'No s\'ha rebut cap fitxer.' );
+			throw new Exception( __( 'No file received.', 'linuxbcn-analytics-for-goatcounter' ) );
 		}
 		$file = $_FILES['file']; // phpcs:ignore WordPress.Security.ValidatedSanitizedInput -- validat just a sota.
 
@@ -472,29 +538,33 @@ class GCWP_Import {
 				break;
 			case UPLOAD_ERR_INI_SIZE:
 			case UPLOAD_ERR_FORM_SIZE:
-				throw new Exception( 'El fitxer és massa gran per al límit del servidor. Exporta un any per fitxer.' );
+				throw new Exception( __( 'The file exceeds the server upload limit. Export one year per file.', 'linuxbcn-analytics-for-goatcounter' ) );
 			case UPLOAD_ERR_NO_FILE:
-				throw new Exception( 'No s\'ha seleccionat cap fitxer.' );
+				throw new Exception( __( 'No file selected.', 'linuxbcn-analytics-for-goatcounter' ) );
 			default:
-				throw new Exception( 'No s\'ha pogut rebre el fitxer (codi ' . (int) $file['error'] . ').' );
+				throw new Exception( sprintf(
+					/* translators: %d: PHP upload error code. */
+					__( 'Could not receive file (code %d).', 'linuxbcn-analytics-for-goatcounter' ),
+					(int) $file['error']
+				) );
 		}
 
 		if ( (int) $file['size'] > self::MAX_UPLOAD ) {
-			throw new Exception( 'El fitxer supera els 25 MB. Exporta un any per fitxer.' );
+			throw new Exception( __( 'The file exceeds 25 MB. Export one year per file.', 'linuxbcn-analytics-for-goatcounter' ) );
 		}
 
 		$ext = strtolower( pathinfo( (string) $file['name'], PATHINFO_EXTENSION ) );
 		if ( ! in_array( $ext, [ 'csv', 'txt', 'gz' ], true ) ) {
-			throw new Exception( 'Cal un fitxer .csv, .txt o .csv.gz.' );
+			throw new Exception( __( 'A .csv, .txt or .csv.gz file is required.', 'linuxbcn-analytics-for-goatcounter' ) );
 		}
 		if ( ! is_uploaded_file( $file['tmp_name'] ) ) {
-			throw new Exception( 'El fitxer no s\'ha pujat correctament.' );
+			throw new Exception( __( 'The file was not uploaded properly.', 'linuxbcn-analytics-for-goatcounter' ) );
 		}
 
 		$id  = bin2hex( random_bytes( 8 ) );
 		$raw = $dir . '/' . $id . '.csv' . ( 'gz' === $ext ? '.gz' : '' );
 		if ( ! move_uploaded_file( $file['tmp_name'], $raw ) ) {
-			throw new Exception( 'No s\'ha pogut desar el fitxer al servidor.' );
+			throw new Exception( __( 'Could not save the file on the server.', 'linuxbcn-analytics-for-goatcounter' ) );
 		}
 		@chmod( $raw, 0640 );
 
@@ -506,7 +576,7 @@ class GCWP_Import {
 	private function analyse_file( $path, $until, $factor ) {
 		$fh = $this->open_stream( $path );
 		if ( ! $fh ) {
-			throw new Exception( 'No s\'ha pogut obrir el fitxer CSV.' );
+			throw new Exception( __( 'Could not open the CSV file.', 'linuxbcn-analytics-for-goatcounter' ) );
 		}
 
 		$delim   = $this->detect_delimiter( $fh );
@@ -533,9 +603,9 @@ class GCWP_Import {
 
 			if ( null === $header ) {
 				$header = $row;
-				$di     = $this->find_col( $header, self::DATE_COLS,  'data' );
-				$pi     = $this->find_col( $header, self::PATH_COLS,  'pàgina' );
-				$ci     = $this->find_col( $header, self::COUNT_COLS, 'visites' );
+				$di     = $this->find_col( $header, self::DATE_COLS,  __( 'date', 'linuxbcn-analytics-for-goatcounter' ) );
+				$pi     = $this->find_col( $header, self::PATH_COLS,  __( 'page', 'linuxbcn-analytics-for-goatcounter' ) );
+				$ci     = $this->find_col( $header, self::COUNT_COLS, __( 'visits', 'linuxbcn-analytics-for-goatcounter' ) );
 				continue;
 			}
 
@@ -575,16 +645,19 @@ class GCWP_Import {
 		fclose( $fh );
 
 		if ( null === $header ) {
-			throw new Exception( 'El fitxer és buit o no té capçalera.' );
+			throw new Exception( __( 'The file is empty or has no header.', 'linuxbcn-analytics-for-goatcounter' ) );
 		}
 		if ( empty( $agg ) ) {
 			if ( $dropped > 0 ) {
 				throw new Exception(
-					'Totes les files (' . $dropped . ') són posteriors a l\'últim dia a importar. '
-					. 'Revisa la data d\'inici de GoatCounter: ha de ser el primer dia que GoatCounter va comptar.'
+					sprintf(
+						/* translators: %d: number of rows dropped because they are after the last day to import. */
+						__( 'All rows (%d) are after the last day to import. Check the GoatCounter start date: it must be the first day GoatCounter started counting.', 'linuxbcn-analytics-for-goatcounter' ),
+						(int) $dropped
+					)
 				);
 			}
-			throw new Exception( 'No hi ha cap fila vàlida dins del període seleccionat. Revisa les columnes del CSV i la data d\'inici de GoatCounter.' );
+			throw new Exception( __( 'No valid rows within the selected period. Check the CSV columns and the GoatCounter start date.', 'linuxbcn-analytics-for-goatcounter' ) );
 		}
 
 		ksort( $agg, SORT_STRING );
@@ -602,7 +675,7 @@ class GCWP_Import {
 				$days[ $day ]   = true;
 			}
 			if ( count( $rows ) > self::MAX_ROWS ) {
-				throw new Exception( 'L\'exportació és massa gran. Divideix-la en un fitxer per any.' );
+				throw new Exception( __( 'The export is too large. Split it into one file per year.', 'linuxbcn-analytics-for-goatcounter' ) );
 			}
 		}
 
@@ -621,7 +694,7 @@ class GCWP_Import {
 	private function open_stream( $path ) {
 		if ( '.gz' === substr( $path, -3 ) ) {
 			if ( ! function_exists( 'gzopen' ) ) {
-				throw new Exception( 'El servidor no admet fitxers .gz: descomprimeix el CSV abans de pujar-lo.' );
+				throw new Exception( __( 'The server does not support .gz files: uncompress the CSV before uploading.', 'linuxbcn-analytics-for-goatcounter' ) );
 			}
 			return gzopen( $path, 'rb' );
 		}
@@ -662,8 +735,12 @@ class GCWP_Import {
 		}
 		$found = implode( ', ', array_filter( array_map( 'trim', array_map( 'strval', $header ) ) ) );
 		throw new Exception(
-			'No s\'ha trobat la columna de ' . $label . ' al CSV. Columnes detectades: ' . $found . '. '
-			. 'Cal exportar des de Looker Studio amb les columnes Data, Ruta de la pàgina i classe de pantalla i Sessions.'
+			sprintf(
+				/* translators: 1: expected column label (date/page/visits), 2: comma-separated list of detected columns. */
+				__( 'Column for %1$s not found in CSV. Detected columns: %2$s. Export from Looker Studio with columns Date, Page path and screen class and Sessions.', 'linuxbcn-analytics-for-goatcounter' ),
+				$label,
+				$found
+			)
 		);
 	}
 

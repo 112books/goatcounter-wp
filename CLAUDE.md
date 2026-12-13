@@ -4,7 +4,7 @@
 
 - **Plugin Name:** LinuxBCN Analytics for GoatCounter
 - **Slug:** `linuxbcn-analytics-for-goatcounter`
-- **Version:** 1.3.0
+- **Version:** 1.4.0
 - **Author:** LinuxBCN (112books.eu)
 - **License:** GPL-2.0-or-later
 - **Text Domain:** `linuxbcn-analytics-for-goatcounter`
@@ -46,7 +46,7 @@ languages/
 ## Constants
 
 ```php
-GCWP_VERSION  // '1.3.0'
+GCWP_VERSION  // '1.4.0'
 GCWP_DIR      // Plugin directory absolute path
 GCWP_URL      // Plugin URL
 ```
@@ -137,6 +137,9 @@ Handles: GA4 CSV upload/parsing/aggregation, preview summary, batched hit delive
 
 ## Changelog
 
+- **1.4.0** — Full i18n refactor: tots els strings de la UI passen per `__()` / `_e()` / `_x()` i el plugin es pot traduir via translate.wordpress.org. Catalan `.po`/`.mo` inclosos a `/languages`.
+- **1.3.2** — El filtre per any no desa el valor de recanvi en caché quan l'API falla
+- **1.3.1** — Filtre per any natural a la pantalla d'Estadístiques
 - **1.3.0** — Google Analytics import screen (CSV → API, batches, progress, resume), migration docs rewritten
 - **1.2.0** — Major redesign: 3 tabs, 5 periods, SVG bar chart, day-of-week distribution, localStorage tab persistence
 - **1.1.0** — Initial dashboard with period filter
@@ -144,8 +147,7 @@ Handles: GA4 CSV upload/parsing/aggregation, preview summary, batched hit delive
 
 ## Estat actual
 
-- **v1.2.6** al repositori (Darrera release publicada a WordPress.org: 1.2.x el 2026-07-16)
-- **v1.3.0 en desenvolupament**: pantalla *Analytics → Importa* per migrar l'històric de Google Analytics
+- **v1.4.0 en preparació**: refactor d'i18n complet (tots els strings en anglès al codi, `.po`/`.mo` catalans a `/languages`)
 - Plugin URL: https://wordpress.org/plugins/linuxbcn-analytics-for-goatcounter/
 - Perfil autor: https://profiles.wordpress.org/linuxbcn/
 - Deploy via GitHub Actions (tag `v*` → SVN automàtic)
@@ -155,12 +157,14 @@ Handles: GA4 CSV upload/parsing/aggregation, preview summary, batched hit delive
 - **Traducció catalana a translate.wordpress.org** — el projecte es crea automàticament però pot trigar 24h. URL: https://translate.wordpress.org/projects/wp-plugins/linuxbcn-analytics-for-goatcounter/
 - **Assets de WordPress.org** (banner 1544×500, icona 256×256) — opcionals però recomanats per millorar la presència al directori. Van a SVN `/assets/`, no a `/trunk/`.
 
-## TODO: Internacionalització correcta (v1.4.0)
+## Internacionalització (v1.4.0 — FET)
 
-El plugin té ~45 cadenes hardcoded en català al PHP. Cal refactoritzar-ho perquè WordPress i translate.wordpress.org funcionin correctament.
+> **Estat: completat a v1.4.0.** Tot el que hi havia en aquesta llista ja és al repositori. Es manté el detall com a referència d'allò que es va fer.
 
-### Problema actual
-El codi no usa `__()` ni `_e()`, per tant els fitxers `.po`/`.mo` no tenen cap efecte. Tot el text de la UI està escrit directament en català al PHP.
+El plugin tenia ~45 cadenes hardcoded en català al PHP. S'ha refactoritzat perquè WordPress i translate.wordpress.org funcionin correctament.
+
+### Problema resolt
+El codi ara usa `__()` / `_e()` / `esc_html__()` / `esc_attr__()` / `_x()` amb text domain `linuxbcn-analytics-for-goatcounter`. Tot el text de la UI és en anglès al codi i es tradueix via `/languages`.
 
 ### Fitxers a modificar
 

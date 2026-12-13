@@ -11,12 +11,38 @@ class GCWP_Admin {
 
     public function register_menu() {
         add_menu_page(
-            'GoatCounter', 'Analytics', 'manage_options', 'goatcounter-wp',
-            [ $this, 'page_stats' ], 'dashicons-chart-area', 80
+            __( 'GoatCounter', 'linuxbcn-analytics-for-goatcounter' ),
+            __( 'Analytics', 'linuxbcn-analytics-for-goatcounter' ),
+            'manage_options',
+            'goatcounter-wp',
+            [ $this, 'page_stats' ],
+            'dashicons-chart-area',
+            80
         );
-        add_submenu_page( 'goatcounter-wp', 'Estadístiques', 'Estadístiques', 'manage_options', 'goatcounter-wp', [ $this, 'page_stats' ] );
-        add_submenu_page( 'goatcounter-wp', 'Importa de Google Analytics', 'Importa', 'manage_options', 'goatcounter-wp-import', [ 'GCWP_Import', 'page' ] );
-        add_submenu_page( 'goatcounter-wp', 'Configuració',  'Configuració',  'manage_options', 'goatcounter-wp-settings', [ $this, 'page_settings' ] );
+        add_submenu_page(
+            'goatcounter-wp',
+            __( 'Statistics', 'linuxbcn-analytics-for-goatcounter' ),
+            __( 'Statistics', 'linuxbcn-analytics-for-goatcounter' ),
+            'manage_options',
+            'goatcounter-wp',
+            [ $this, 'page_stats' ]
+        );
+        add_submenu_page(
+            'goatcounter-wp',
+            __( 'Import from Google Analytics', 'linuxbcn-analytics-for-goatcounter' ),
+            __( 'Import', 'linuxbcn-analytics-for-goatcounter' ),
+            'manage_options',
+            'goatcounter-wp-import',
+            [ 'GCWP_Import', 'page' ]
+        );
+        add_submenu_page(
+            'goatcounter-wp',
+            __( 'Settings', 'linuxbcn-analytics-for-goatcounter' ),
+            __( 'Settings', 'linuxbcn-analytics-for-goatcounter' ),
+            'manage_options',
+            'goatcounter-wp-settings',
+            [ $this, 'page_settings' ]
+        );
     }
 
     public function register_settings() {
@@ -86,21 +112,37 @@ class GCWP_Admin {
             .gcwp-year-clear:hover { color:#D51F17; }
         </style>
 
-            <h1>GoatCounter — Configuració</h1>
+            <h1><?php echo esc_html__( 'GoatCounter — Settings', 'linuxbcn-analytics-for-goatcounter' ); ?></h1>
             <div class="gcwp-setup-box">
-                <h2>Com configurar GoatCounter</h2>
+                <h2><?php echo esc_html__( 'How to configure GoatCounter', 'linuxbcn-analytics-for-goatcounter' ); ?></h2>
                 <ol>
-                    <li>Crea un compte gratuït a <a href="https://www.goatcounter.com" target="_blank" rel="noopener">goatcounter.com</a>.</li>
-                    <li>El codi de lloc és el subdomini del teu dashboard. Exemple: si la URL és <code>mysitee.goatcounter.com</code>, el codi és <code>mysite</code>.</li>
-                    <li>Obtén el token API a <strong>Settings → API</strong> del teu dashboard GoatCounter.</li>
-                    <li>Enganxa els dos valors aquí sota i desa.</li>
+                    <li><?php
+                        printf(
+                            /* translators: %s: link to goatcounter.com */
+                            wp_kses( __( 'Create a free account at %s.', 'linuxbcn-analytics-for-goatcounter' ), [ 'a' => [ 'href' => [], 'target' => [], 'rel' => [] ] ] ),
+                            '<a href="https://www.goatcounter.com" target="_blank" rel="noopener">goatcounter.com</a>'
+                        );
+                    ?></li>
+                    <li><?php
+                        echo wp_kses(
+                            __( 'The site code is the subdomain of your dashboard. Example: if the URL is <code>mysitee.goatcounter.com</code>, the code is <code>mysite</code>.', 'linuxbcn-analytics-for-goatcounter' ),
+                            [ 'code' => [] ]
+                        );
+                    ?></li>
+                    <li><?php
+                        echo wp_kses(
+                            __( 'Get the API token at <strong>Settings → API</strong> in your GoatCounter dashboard.', 'linuxbcn-analytics-for-goatcounter' ),
+                            [ 'strong' => [] ]
+                        );
+                    ?></li>
+                    <li><?php echo esc_html__( 'Paste both values below and save.', 'linuxbcn-analytics-for-goatcounter' ); ?></li>
                 </ol>
             </div>
             <form method="post" action="options.php">
                 <?php settings_fields( 'gcwp_options' ); ?>
                 <table class="form-table" role="presentation">
                     <tr>
-                        <th scope="row"><label for="gcwp_site_code">Codi de lloc</label></th>
+                        <th scope="row"><label for="gcwp_site_code"><?php echo esc_html__( 'Site code', 'linuxbcn-analytics-for-goatcounter' ); ?></label></th>
                         <td>
                             <input type="text" id="gcwp_site_code" name="gcwp_site_code"
                                    value="<?php echo esc_attr( get_option( 'gcwp_site_code' ) ); ?>"
@@ -108,7 +150,7 @@ class GCWP_Admin {
                         </td>
                     </tr>
                     <tr>
-                        <th scope="row"><label for="gcwp_api_token">Token API</label></th>
+                        <th scope="row"><label for="gcwp_api_token"><?php echo esc_html__( 'API token', 'linuxbcn-analytics-for-goatcounter' ); ?></label></th>
                         <td>
                             <input type="password" id="gcwp_api_token" name="gcwp_api_token"
                                    value="<?php echo esc_attr( get_option( 'gcwp_api_token' ) ); ?>"
@@ -116,7 +158,7 @@ class GCWP_Admin {
                         </td>
                     </tr>
                 </table>
-                <?php submit_button( 'Desa la configuració' ); ?>
+                <?php submit_button( __( 'Save settings', 'linuxbcn-analytics-for-goatcounter' ) ); ?>
             </form>
         </div>
         <?php
@@ -140,7 +182,14 @@ class GCWP_Admin {
             .gcwp-year-clear:hover { color:#D51F17; }
         </style>
 <div class="gcwp-notice">'
-               . '⚙️ Configura el codi de lloc i el token API a <a href="' . esc_url( $settings_url ) . '">Configuració</a>.'
+               . sprintf(
+                    wp_kses(
+                        /* translators: %s: URL to the plugin settings page */
+                        __( '⚙️ Configure your site code and API token in <a href="%s">Settings</a>.', 'linuxbcn-analytics-for-goatcounter' ),
+                        [ 'a' => [ 'href' => [] ] ]
+                    ),
+                    esc_url( $settings_url )
+                 )
                . '</div></div>';
             return;
         }
@@ -161,11 +210,11 @@ class GCWP_Admin {
         }
 
         $periods = [
-            'day'     => [ 'label' => 'Avui',       'sub' => '24h' ],
-            'week'    => [ 'label' => '7 dies',      'sub' => 'última setmana' ],
-            'month'   => [ 'label' => '30 dies',     'sub' => 'últim mes' ],
-            'quarter' => [ 'label' => 'Trimestre',   'sub' => '90 dies' ],
-            'year'    => [ 'label' => 'Any',         'sub' => '365 dies' ],
+            'day'     => [ 'label' => __( 'Today',     'linuxbcn-analytics-for-goatcounter' ), 'sub' => __( '24h',        'linuxbcn-analytics-for-goatcounter' ) ],
+            'week'    => [ 'label' => __( '7 days',    'linuxbcn-analytics-for-goatcounter' ), 'sub' => __( 'last week',  'linuxbcn-analytics-for-goatcounter' ) ],
+            'month'   => [ 'label' => __( '30 days',   'linuxbcn-analytics-for-goatcounter' ), 'sub' => __( 'last month', 'linuxbcn-analytics-for-goatcounter' ) ],
+            'quarter' => [ 'label' => __( 'Quarter',   'linuxbcn-analytics-for-goatcounter' ), 'sub' => __( '90 days',    'linuxbcn-analytics-for-goatcounter' ) ],
+            'year'    => [ 'label' => __( 'Year',      'linuxbcn-analytics-for-goatcounter' ), 'sub' => __( '365 days',   'linuxbcn-analytics-for-goatcounter' ) ],
         ];
 
         // Pàgines i seccions usen el mateix període que el filtre superior
@@ -217,7 +266,7 @@ class GCWP_Admin {
         </div>
 
         <!-- Period selector -->
-        <nav class="gcwp-period-nav" aria-label="Filtre temporal">
+        <nav class="gcwp-period-nav" aria-label="<?php echo esc_attr__( 'Time filter', 'linuxbcn-analytics-for-goatcounter' ); ?>">
             <?php foreach ( $periods as $key => $p ) :
                 $url    = esc_url( add_query_arg( [ 'period' => $key ] ) );
                 $active = $period === $key ? ' active' : '';
@@ -232,8 +281,8 @@ class GCWP_Admin {
         <!-- Year selector -->
         <?php $anys = $api->get_years(); ?>
         <?php if ( ! empty( $anys ) ) : ?>
-        <nav class="gcwp-year-nav" aria-label="Filtre per any">
-            <span class="gcwp-year-label">Any:</span>
+        <nav class="gcwp-year-nav" aria-label="<?php echo esc_attr__( 'Year filter', 'linuxbcn-analytics-for-goatcounter' ); ?>">
+            <span class="gcwp-year-label"><?php echo esc_html__( 'Year:', 'linuxbcn-analytics-for-goatcounter' ); ?></span>
             <?php foreach ( $anys as $y ) :
                 $url    = esc_url( add_query_arg( [ 'period' => false, 'any' => $y ] ) );
                 $active = ( (string) $period === (string) $y ) ? ' active' : '';
@@ -241,7 +290,9 @@ class GCWP_Admin {
                 <a href="<?php echo esc_url( $url ); ?>" class="gcwp-year-opt<?php echo esc_attr( $active ); ?>"><?php echo esc_html( $y ); ?></a>
             <?php endforeach; ?>
             <?php if ( preg_match( '/^\d{4}$/', (string) $period ) ) : ?>
-                <a href="<?php echo esc_url( add_query_arg( [ 'any' => false ] ) ); ?>" class="gcwp-year-clear">&times; treu el filtre</a>
+                <a href="<?php echo esc_url( add_query_arg( [ 'any' => false ] ) ); ?>" class="gcwp-year-clear"><?php
+                    echo wp_kses( __( '&times; remove filter', 'linuxbcn-analytics-for-goatcounter' ), [] );
+                ?></a>
             <?php endif; ?>
         </nav>
         <?php endif; ?>
@@ -254,7 +305,7 @@ class GCWP_Admin {
                 </div>
                 <div>
                     <span class="gcwp-metric-val"><?php echo esc_html( number_format_i18n( $total_visits ) ); ?></span>
-                    <span class="gcwp-metric-lbl">Visites</span>
+                    <span class="gcwp-metric-lbl"><?php echo esc_html__( 'Visits', 'linuxbcn-analytics-for-goatcounter' ); ?></span>
                 </div>
             </div>
             <?php if ( ! empty( $pages ) ) : ?>
@@ -264,7 +315,7 @@ class GCWP_Admin {
                 </div>
                 <div>
                     <span class="gcwp-metric-val"><?php echo count( $pages ); ?></span>
-                    <span class="gcwp-metric-lbl">Pàgines</span>
+                    <span class="gcwp-metric-lbl"><?php echo esc_html__( 'Pages', 'linuxbcn-analytics-for-goatcounter' ); ?></span>
                 </div>
             </div>
             <?php endif; ?>
@@ -275,7 +326,7 @@ class GCWP_Admin {
                 </div>
                 <div>
                     <span class="gcwp-metric-val"><?php echo count( $country_list ); ?></span>
-                    <span class="gcwp-metric-lbl">Països</span>
+                    <span class="gcwp-metric-lbl"><?php echo esc_html__( 'Countries', 'linuxbcn-analytics-for-goatcounter' ); ?></span>
                 </div>
             </div>
             <?php endif; ?>
@@ -286,7 +337,7 @@ class GCWP_Admin {
                 </div>
                 <div>
                     <span class="gcwp-metric-val"><?php echo esc_html( $browser_list[0]['name'] ?? '—' ); ?></span>
-                    <span class="gcwp-metric-lbl">Navegador #1</span>
+                    <span class="gcwp-metric-lbl"><?php echo esc_html__( 'Top browser', 'linuxbcn-analytics-for-goatcounter' ); ?></span>
                 </div>
             </div>
             <?php endif; ?>
@@ -296,15 +347,15 @@ class GCWP_Admin {
         <div class="gcwp-tabs-row" role="tablist">
             <a href="#" class="gcwp-tab gcwp-active" data-view="temporal" role="tab" onclick="gcwpTab(event,'temporal')">
                 <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
-                Temporal
+                <?php echo esc_html__( 'Timeline', 'linuxbcn-analytics-for-goatcounter' ); ?>
             </a>
             <a href="#" class="gcwp-tab" data-view="pagines" role="tab" onclick="gcwpTab(event,'pagines')">
                 <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
-                Pàgines
+                <?php echo esc_html__( 'Pages', 'linuxbcn-analytics-for-goatcounter' ); ?>
             </a>
             <a href="#" class="gcwp-tab" data-view="dispositius" role="tab" onclick="gcwpTab(event,'dispositius')">
                 <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="2" width="14" height="20" rx="2"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg>
-                Dispositius
+                <?php echo esc_html__( 'Devices', 'linuxbcn-analytics-for-goatcounter' ); ?>
             </a>
         </div>
 
@@ -317,7 +368,13 @@ class GCWP_Admin {
             <div class="gcwp-block">
                 <div class="gcwp-block-header">
                     <p class="gcwp-block-title"><?php echo esc_html( $this->chart_title( $period ) ); ?></p>
-                    <span class="gcwp-block-badge"><?php echo esc_html( number_format_i18n( $total_visits ) ); ?> visites</span>
+                    <span class="gcwp-block-badge"><?php
+                        echo esc_html( sprintf(
+                            /* translators: %s: number of visits */
+                            __( '%s visits', 'linuxbcn-analytics-for-goatcounter' ),
+                            number_format_i18n( $total_visits )
+                        ) );
+                    ?></span>
                 </div>
                 <div class="gcwp-svg-wrap"><?php echo wp_kses( $this->render_svg_chart( $chart_data ), $this->svg_allowed_html() ); ?></div>
             </div>
@@ -326,7 +383,7 @@ class GCWP_Admin {
             <?php if ( ! empty( $dow_data ) ) : ?>
             <div class="gcwp-block">
                 <div class="gcwp-block-header">
-                    <p class="gcwp-block-title">Distribució per dia de la setmana</p>
+                    <p class="gcwp-block-title"><?php echo esc_html__( 'Distribution by day of week', 'linuxbcn-analytics-for-goatcounter' ); ?></p>
                 </div>
                 <?php $max_dow = max( array_column( $dow_data, 'count' ) ); ?>
                 <div class="gcwp-dow">
@@ -343,7 +400,13 @@ class GCWP_Admin {
                         </div>
                         <span class="gcwp-dow-stat">
                             <strong><?php echo esc_html( $d['pct'] ); ?>%</strong>
-                            <?php if ( $d['count'] > 0 ) echo esc_html( '· ' . number_format_i18n( $d['count'] ) . ' vis.' ); ?>
+                            <?php if ( $d['count'] > 0 ) {
+                                echo esc_html( sprintf(
+                                    /* translators: %s: number of visits */
+                                    __( '· %s vis.', 'linuxbcn-analytics-for-goatcounter' ),
+                                    number_format_i18n( $d['count'] )
+                                ) );
+                            } ?>
                         </span>
                     </div>
                     <?php endforeach; ?>
@@ -353,7 +416,7 @@ class GCWP_Admin {
 
             <?php else : ?>
             <div class="gcwp-block">
-                <p class="gcwp-empty">Encara no hi ha visites registrades per al període seleccionat. Comprova que el codi de seguiment és actiu.</p>
+                <p class="gcwp-empty"><?php echo esc_html__( 'No visits recorded yet. Make sure the tracking script is active and the site has received traffic.', 'linuxbcn-analytics-for-goatcounter' ); ?></p>
             </div>
             <?php endif; ?>
 
@@ -371,12 +434,17 @@ class GCWP_Admin {
                 $pf   = gmdate( 'Y-m-d', strtotime( '-' . $days . ' days' ) );
                 $pt   = gmdate( 'Y-m-d' );
             }
-            echo '<div class="gcwp-period-hint">Període: ' . esc_html( $pf ) . ' → ' . esc_html( $pt ) . '</div>';
+            echo '<div class="gcwp-period-hint">' . esc_html( sprintf(
+                /* translators: 1: period start date, 2: period end date */
+                __( 'Period: %1$s → %2$s', 'linuxbcn-analytics-for-goatcounter' ),
+                $pf,
+                $pt
+            ) ) . '</div>';
             ?>
 
             <div class="gcwp-block">
                 <div class="gcwp-block-header">
-                    <p class="gcwp-block-title">Seccions</p>
+                    <p class="gcwp-block-title"><?php echo esc_html__( 'Sections', 'linuxbcn-analytics-for-goatcounter' ); ?></p>
                 </div>
                 <?php
                 $sections = [];
@@ -388,15 +456,24 @@ class GCWP_Admin {
                         elseif ( preg_match( '/^[a-z]{2}$/', $parts[0] ) && isset( $parts[1] ) ) { $sec = $parts[1]; }
                         else { $sec = $parts[0]; }
                         $map_sec = [
-                            'agenda'=>'Agenda','concerts'=>'Agenda','gigs'=>'Agenda',
-                            'biografia'=>'Biografia','biography'=>'Biografia',
-                            'discografia'=>'Discografia','discography'=>'Discografia',
-                            'videos'=>'Vídeos','video'=>'Vídeos',
-                            'fotos'=>'Fotografies','photos'=>'Fotografies',
-                            'premsa'=>'Premsa','press'=>'Premsa',
-                            'contacte'=>'Contacte','contact'=>'Contacte',
-                            'contractacio'=>'Contractació','booking'=>'Contractació',
-                            'home'=>'Inici',
+                            'agenda'       => __( 'Agenda',      'linuxbcn-analytics-for-goatcounter' ),
+                            'concerts'     => __( 'Agenda',      'linuxbcn-analytics-for-goatcounter' ),
+                            'gigs'         => __( 'Agenda',      'linuxbcn-analytics-for-goatcounter' ),
+                            'biografia'    => __( 'Biography',   'linuxbcn-analytics-for-goatcounter' ),
+                            'biography'    => __( 'Biography',   'linuxbcn-analytics-for-goatcounter' ),
+                            'discografia'  => __( 'Discography', 'linuxbcn-analytics-for-goatcounter' ),
+                            'discography'  => __( 'Discography', 'linuxbcn-analytics-for-goatcounter' ),
+                            'videos'       => __( 'Videos',      'linuxbcn-analytics-for-goatcounter' ),
+                            'video'        => __( 'Videos',      'linuxbcn-analytics-for-goatcounter' ),
+                            'fotos'        => __( 'Photos',      'linuxbcn-analytics-for-goatcounter' ),
+                            'photos'       => __( 'Photos',      'linuxbcn-analytics-for-goatcounter' ),
+                            'premsa'       => __( 'Press',       'linuxbcn-analytics-for-goatcounter' ),
+                            'press'        => __( 'Press',       'linuxbcn-analytics-for-goatcounter' ),
+                            'contacte'     => __( 'Contact',     'linuxbcn-analytics-for-goatcounter' ),
+                            'contact'      => __( 'Contact',     'linuxbcn-analytics-for-goatcounter' ),
+                            'contractacio' => __( 'Booking',     'linuxbcn-analytics-for-goatcounter' ),
+                            'booking'      => __( 'Booking',     'linuxbcn-analytics-for-goatcounter' ),
+                            'home'         => __( 'Home',        'linuxbcn-analytics-for-goatcounter' ),
                         ];
                         $sname = $map_sec[$sec] ?? ucfirst($sec);
                         $sections[$sname] = ($sections[$sname] ?? 0) + intval( $h['count'] ?? 0 );
@@ -411,18 +488,25 @@ class GCWP_Admin {
                     <div class="gcwp-hbar-track"><div class="gcwp-hbar-fill" style="width:<?php echo esc_attr( $bp ); ?>%"></div></div>
                     <div class="gcwp-hbar-val"><?php echo esc_html( number_format_i18n( $scnt ) ); ?></div>
                 </div>
-                <?php endforeach; if ( empty( $sections ) ) echo '<p class="gcwp-empty">Sense dades de seccions</p>'; } else { echo '<p class="gcwp-empty">Sense dades per al període seleccionat.</p>'; } ?>
+                <?php endforeach; if ( empty( $sections ) ) echo '<p class="gcwp-empty">' . esc_html__( 'No section data.', 'linuxbcn-analytics-for-goatcounter' ) . '</p>'; } else { echo '<p class="gcwp-empty">' . esc_html__( 'No data for the selected period.', 'linuxbcn-analytics-for-goatcounter' ) . '</p>'; } ?>
             </div>
 
             <div class="gcwp-block">
                 <div class="gcwp-block-header">
-                    <p class="gcwp-block-title">Pàgines més visitades</p>
+                    <p class="gcwp-block-title"><?php echo esc_html__( 'Top pages', 'linuxbcn-analytics-for-goatcounter' ); ?></p>
                     <?php if ( ! empty( $pages ) ) : ?>
-                    <span class="gcwp-block-badge"><?php echo count( $pages ); ?> pàgines · <?php echo esc_html( number_format_i18n( $pages_total ) ); ?> visites</span>
+                    <span class="gcwp-block-badge"><?php
+                        echo esc_html( sprintf(
+                            /* translators: 1: number of pages, 2: number of visits */
+                            __( '%1$d pages · %2$s visits', 'linuxbcn-analytics-for-goatcounter' ),
+                            count( $pages ),
+                            number_format_i18n( $pages_total )
+                        ) );
+                    ?></span>
                     <?php endif; ?>
                 </div>
                 <?php if ( empty( $pages ) ) : ?>
-                    <p class="gcwp-empty">Sense dades per al període seleccionat.</p>
+                    <p class="gcwp-empty"><?php echo esc_html__( 'No data for the selected period.', 'linuxbcn-analytics-for-goatcounter' ); ?></p>
                 <?php else : ?>
                     <?php $this->render_pages_list( $pages ); ?>
                 <?php endif; ?>
@@ -436,7 +520,7 @@ class GCWP_Admin {
             <div class="gcwp-grid">
                 <div class="gcwp-block" style="margin-bottom:0">
                     <div class="gcwp-block-header">
-                        <p class="gcwp-block-title">Navegadors</p>
+                        <p class="gcwp-block-title"><?php echo esc_html__( 'Browsers', 'linuxbcn-analytics-for-goatcounter' ); ?></p>
                         <?php if ( ! empty( $browser_list ) ) : ?>
                         <span class="gcwp-block-badge"><?php echo count( $browser_list ); ?></span>
                         <?php endif; ?>
@@ -445,7 +529,7 @@ class GCWP_Admin {
                 </div>
                 <div class="gcwp-block" style="margin-bottom:0">
                     <div class="gcwp-block-header">
-                        <p class="gcwp-block-title">Sistema operatiu</p>
+                        <p class="gcwp-block-title"><?php echo esc_html__( 'Operating system', 'linuxbcn-analytics-for-goatcounter' ); ?></p>
                         <?php if ( ! empty( $system_list ) ) : ?>
                         <span class="gcwp-block-badge"><?php echo count( $system_list ); ?></span>
                         <?php endif; ?>
@@ -456,9 +540,15 @@ class GCWP_Admin {
 
             <div class="gcwp-block">
                 <div class="gcwp-block-header">
-                    <p class="gcwp-block-title">Països</p>
+                    <p class="gcwp-block-title"><?php echo esc_html__( 'Countries', 'linuxbcn-analytics-for-goatcounter' ); ?></p>
                     <?php if ( ! empty( $country_list ) ) : ?>
-                    <span class="gcwp-block-badge"><?php echo count( $country_list ); ?> països</span>
+                    <span class="gcwp-block-badge"><?php
+                        echo esc_html( sprintf(
+                            /* translators: %d: number of countries */
+                            __( '%d countries', 'linuxbcn-analytics-for-goatcounter' ),
+                            count( $country_list )
+                        ) );
+                    ?></span>
                     <?php endif; ?>
                 </div>
                 <?php $this->render_hbar_list( $country_list ); ?>
@@ -487,8 +577,8 @@ class GCWP_Admin {
             $title = $post_id ? get_the_title( $post_id ) : '';
 
             if ( ! $title ) {
-                if ( $path === '/' ) $title = 'Portada';
-                elseif ( is_front_page() && get_option( 'page_on_front' ) === $post_id ) $title = 'Portada';
+                if ( $path === '/' ) $title = __( 'Home', 'linuxbcn-analytics-for-goatcounter' );
+                elseif ( is_front_page() && get_option( 'page_on_front' ) === $post_id ) $title = __( 'Home', 'linuxbcn-analytics-for-goatcounter' );
             }
             ?>
             <div class="gcwp-hbar-item">
@@ -518,7 +608,7 @@ class GCWP_Admin {
     /* ── Render horizontal bar list ─────────────────────── */
     private function render_hbar_list( $list ) {
         if ( empty( $list ) ) {
-            echo '<p class="gcwp-empty">Sense dades per al període seleccionat.</p>';
+            echo '<p class="gcwp-empty">' . esc_html__( 'No data for the selected period.', 'linuxbcn-analytics-for-goatcounter' ) . '</p>';
             return;
         }
         $total = array_sum( array_column( $list, 'count' ) );
@@ -550,7 +640,15 @@ class GCWP_Admin {
     /* ── Chart data preparation ─────────────────────────── */
     private function prepare_chart_data( $daily_stats, $period ) {
         $data     = [];
-        $cat_days = [ 'Mon'=>'Dl','Tue'=>'Dt','Wed'=>'Dc','Thu'=>'Dj','Fri'=>'Dv','Sat'=>'Ds','Sun'=>'Dg' ];
+        $cat_days = [
+            'Mon' => _x( 'Mo', 'Day abbreviation', 'linuxbcn-analytics-for-goatcounter' ),
+            'Tue' => _x( 'Tu', 'Day abbreviation', 'linuxbcn-analytics-for-goatcounter' ),
+            'Wed' => _x( 'We', 'Day abbreviation', 'linuxbcn-analytics-for-goatcounter' ),
+            'Thu' => _x( 'Th', 'Day abbreviation', 'linuxbcn-analytics-for-goatcounter' ),
+            'Fri' => _x( 'Fr', 'Day abbreviation', 'linuxbcn-analytics-for-goatcounter' ),
+            'Sat' => _x( 'Sa', 'Day abbreviation', 'linuxbcn-analytics-for-goatcounter' ),
+            'Sun' => _x( 'Su', 'Day abbreviation', 'linuxbcn-analytics-for-goatcounter' ),
+        ];
 
         if ( $period === 'day' ) {
             $today = gmdate( 'Y-m-d' );
@@ -604,7 +702,15 @@ class GCWP_Admin {
 
     /* ── DOW distribution ───────────────────────────────── */
     private function dow_distribution( $daily_stats ) {
-        $labels = [ 1=>'Dl', 2=>'Dt', 3=>'Dc', 4=>'Dj', 5=>'Dv', 6=>'Ds', 7=>'Dg' ];
+        $labels = [
+            1 => _x( 'Mo', 'Day abbreviation', 'linuxbcn-analytics-for-goatcounter' ),
+            2 => _x( 'Tu', 'Day abbreviation', 'linuxbcn-analytics-for-goatcounter' ),
+            3 => _x( 'We', 'Day abbreviation', 'linuxbcn-analytics-for-goatcounter' ),
+            4 => _x( 'Th', 'Day abbreviation', 'linuxbcn-analytics-for-goatcounter' ),
+            5 => _x( 'Fr', 'Day abbreviation', 'linuxbcn-analytics-for-goatcounter' ),
+            6 => _x( 'Sa', 'Day abbreviation', 'linuxbcn-analytics-for-goatcounter' ),
+            7 => _x( 'Su', 'Day abbreviation', 'linuxbcn-analytics-for-goatcounter' ),
+        ];
         $counts = array_fill( 1, 7, 0 );
         foreach ( $daily_stats as $s ) {
             $daily = $s['daily'] ?? 0;
@@ -627,7 +733,7 @@ class GCWP_Admin {
 
     /* ── SVG bar chart ──────────────────────────────────── */
     private function render_svg_chart( $data ) {
-        if ( empty( $data ) ) return '<p class="gcwp-empty">Sense dades.</p>';
+        if ( empty( $data ) ) return '<p class="gcwp-empty">' . esc_html__( 'No data.', 'linuxbcn-analytics-for-goatcounter' ) . '</p>';
 
         $values = array_values( $data );
         $labels = array_keys( $data );
@@ -724,14 +830,18 @@ class GCWP_Admin {
 
     private function chart_title( $period ) {
         if ( preg_match( '/^\d{4}$/', (string) $period ) ) {
-            return 'Visites per mes (' . $period . ')';
+            return sprintf(
+                /* translators: %s: a 4-digit year */
+                __( 'Visits per month (%s)', 'linuxbcn-analytics-for-goatcounter' ),
+                $period
+            );
         }
         return [
-            'day'     => 'Visites per hora (avui)',
-            'week'    => 'Visites per dia (darrers 7 dies)',
-            'month'   => 'Visites per dia (darrers 30 dies)',
-            'quarter' => 'Visites per setmana (darrer trimestre)',
-            'year'    => 'Visites per mes (darrer any)',
+            'day'     => __( 'Visits per hour (today)',           'linuxbcn-analytics-for-goatcounter' ),
+            'week'    => __( 'Visits per day (last 7 days)',      'linuxbcn-analytics-for-goatcounter' ),
+            'month'   => __( 'Visits per day (last 30 days)',     'linuxbcn-analytics-for-goatcounter' ),
+            'quarter' => __( 'Visits per week (last quarter)',    'linuxbcn-analytics-for-goatcounter' ),
+            'year'    => __( 'Visits per month (last year)',      'linuxbcn-analytics-for-goatcounter' ),
         ][ $period ] ?? '';
     }
 }

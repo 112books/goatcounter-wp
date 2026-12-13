@@ -6,3 +6,6 @@ __pycache__/
 
 # Data exports converted for import (never commit customer data)
 exports/
+
+# tgb — estat local, no es versiona
+.tgb/

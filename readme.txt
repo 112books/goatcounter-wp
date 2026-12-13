@@ -2,9 +2,9 @@
 Contributors: linuxbcn
 Tags: analytics, statistics, privacy, goatcounter, gdpr
 Requires at least: 6.0
-Tested up to: 7.0
+Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 1.3.2
+Stable tag: 1.4.0
 License: GPL-2.0-or-later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -13,6 +13,8 @@ Privacy-friendly analytics via GoatCounter. No cookies, no GDPR banner needed. F
 == Description ==
 
 Integrate [GoatCounter](https://www.goatcounter.com) into your WordPress site with a clean admin dashboard showing visits, pages and device breakdown — all without cookies, without tracking personal data, and without needing a GDPR consent banner.
+
+The admin dashboard comes with three tabs, five time periods, a calendar-year filter (new in 1.3.x) and a dedicated Google Analytics import screen (new in 1.3.0) to migrate your historical pageviews to GoatCounter.
 
 **Why GoatCounter?**
 
@@ -25,6 +27,7 @@ Integrate [GoatCounter](https://www.goatcounter.com) into your WordPress site wi
 
 * Three tabs: **Temporal** (time series), **Pages** (top content), **Devices** (browsers, OS, countries)
 * Five time periods: today, 7 days, 30 days, quarter (90 days), year (365 days)
+* Year filter: switch the whole dashboard to a calendar year (2023, 2024…)
 * SVG bar chart of visits per hour / day / week / month depending on period
 * Day-of-week distribution with percentage and visit count
 * Top pages with WordPress page title lookup and direct links
@@ -32,7 +35,7 @@ Integrate [GoatCounter](https://www.goatcounter.com) into your WordPress site wi
 * Countries breakdown with percentage bars
 * Summary metric cards (total visits, pages, countries, top browser)
 * Remembers the active tab across page reloads (localStorage)
-* Import your Google Analytics history: upload the GA4/Looker Studio CSV and the plugin sends the past pageviews to GoatCounter
+* Google Analytics import: bring your historical pageviews from GA4 or Looker Studio into GoatCounter
 * Available in English and Catalan
 
 **Setup in 3 steps**
@@ -95,21 +98,19 @@ GoatCounter [Terms of Service](https://www.goatcounter.com/help/terms) and [Priv
 
 == Changelog ==
 
+= 1.4.0 =
+* Full internationalisation (i18n) refactor: all UI strings now use __() / _e() / _x() so the plugin can be translated via translate.wordpress.org.
+* Catalan translation shipped as .po/.mo in /languages (same text users see today, now overridable).
+* Updated readme description to reflect the year filter and Google Analytics import added in 1.3.x.
+
 = 1.3.2 =
-* El filtre per any no es queda encallat en un sol any si la consulta a l'API falla: ara no desa el valor de recanvi en caché
+* Fix: year filter no longer caches a fallback value when the API call fails, which could hide other years for up to 30 minutes.
 
 = 1.3.1 =
-* Filtre per any a la pantalla d'Estadístiques: tria qualsevol any natural (2023, 2024, 2025…)
-* Només surten els anys que tenen visites
-* El gràfic mensual, el títol i el rang de dates segueixen l'any triat
+* Year filter on the stats screen: pick any calendar year (2023, 2024, 2025…). Only years that actually have visits are listed. Monthly chart, view title and date range follow the selected year.
 
 = 1.3.0 =
-* New screen **Analytics → Import** to migrate the Google Analytics history without a terminal
-* Upload a GA4/Looker Studio CSV and the plugin sends historical pageviews to GoatCounter through the API, keeping their original dates
-* Batched upload (250 visits per request, API rate-limit aware) with progress bar and resume if the tab is closed
-* Automatic column detection (English, Catalan, Spanish) and date parsing (`20240305`, `2024-03-05`, `5 de març 2025`, `10 d'oct. 2025`…)
-* Optional calibration factor and source label for imported visits
-* Rewritten migration guides
+* Google Analytics import screen (Analytics → Import): upload a GA4 or Looker Studio CSV and bring your historical pageviews into GoatCounter via the /count API. Supports .csv and .csv.gz, English/Catalan/Spanish column names, batched upload with resume, and dry-run preview.
 
 = 1.2.0 =
 * Redesigned dashboard with three tabs: Temporal, Pages, Devices
@@ -132,6 +133,9 @@ GoatCounter [Terms of Service](https://www.goatcounter.com/help/terms) and [Priv
 * Initial release — tracking script injection and settings page
 
 == Upgrade Notice ==
+
+= 1.4.0 =
+Internationalisation refactor. The plugin is now ready for translation via translate.wordpress.org.
 
 = 1.3.0 =
 Adds a Google Analytics import screen: upload the Looker Studio CSV and the plugin migrates the history to GoatCounter.

@@ -3,7 +3,7 @@
  * Plugin Name:       LinuxBCN Analytics for GoatCounter
  * Plugin URI:        https://github.com/112books/goatcounter-wp
  * Description:       Privacy-friendly analytics via GoatCounter. No cookies, no GDPR banner. Stats dashboard in your WordPress admin.
- * Version:           1.3.2
+ * Version:           1.4.0
  * Requires at least: 6.0
  * Requires PHP:      7.4
  * Author:            LinuxBCN
@@ -16,7 +16,7 @@
 
 if ( ! defined( 'ABSPATH' ) ) exit;
 
-define( 'GCWP_VERSION', '1.3.2' );
+define( 'GCWP_VERSION', '1.4.0' );
 define( 'GCWP_DIR', plugin_dir_path( __FILE__ ) );
 define( 'GCWP_URL', plugin_dir_url( __FILE__ ) );
 
@@ -26,8 +26,17 @@ require_once GCWP_DIR . 'includes/class-import.php';
 
 add_action( 'plugins_loaded', 'gcwp_init' );
 function gcwp_init() {
+    gcwp_load_textdomain();
     new GCWP_Admin();
     new GCWP_Import();
+}
+
+function gcwp_load_textdomain() {
+    load_plugin_textdomain(
+        'linuxbcn-analytics-for-goatcounter',
+        false,
+        dirname( plugin_basename( __FILE__ ) ) . '/languages'
+    );
 }
 
 // Inject tracking script

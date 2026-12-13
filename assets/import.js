@@ -1,4 +1,4 @@
-/* global gcwpImport */
+/* global gcwpImport, gcwpImportI18n */
 /**
  * Importador de l'històric de Google Analytics (Analytics → Importa).
  *
@@ -12,6 +12,16 @@
 	var cfg = window.gcwpImport;
 	if (!cfg) {
 		return;
+	}
+
+	var i18n = window.gcwpImportI18n || {};
+
+	function t(key, fallback) {
+		return (i18n && typeof i18n[key] === 'string' && i18n[key].length) ? i18n[key] : fallback;
+	}
+
+	function format(str, value) {
+		return String(str).replace(/%d|%s/, value);
 	}
 
 	var form      = document.getElementById('gcwp-import-form');
@@ -89,7 +99,7 @@
 				try {
 					return JSON.parse(text);
 				} catch (e) {
-					throw new Error('Resposta inesperada del servidor (' + r.status + ').');
+					throw new Error(format(t('unexpectedResp', 'Unexpected server response (%d).'), r.status));
 				}
 			});
 		});
@@ -109,7 +119,7 @@
 			data.import_id = state.id;
 		} else {
 			if (!fileInput.files || !fileInput.files[0]) {
-				showError('Tria el fitxer CSV exportat de Google Analytics.');
+				showError(t('chooseCsv', 'Please choose the CSV file exported from Google Analytics.'));
 				return;
 			}
 			data.action = 'gcwp_import_analyse';
@@ -139,7 +149,7 @@
 					try {
 						return JSON.parse(text);
 					} catch (e) {
-						throw new Error('Resposta inesperada del servidor (' + r.status + ').');
+						throw new Error(format(t('unexpectedResp', 'Unexpected server response (%d).'), r.status));
 					}
 				});
 			});
@@ -148,7 +158,7 @@
 		request
 			.then(function (res) {
 				if (!res || !res.success) {
-					throw new Error((res && res.data && res.data.message) || 'No s\'ha pogut analitzar el fitxer.');
+					throw new Error((res && res.data && res.data.message) || t('couldNotAnalyse', 'Could not analyse the file.'));
 				}
 				render(res.data);
 			})
@@ -167,39 +177,38 @@
 		state.total = d.visits;
 
 		summary.textContent = '';
-		summary.appendChild(row('Visites a importar', number(d.visits)));
-		summary.appendChild(row('Pàgines', number(d.pages)));
-		summary.appendChild(row('Dies', number(d.days)));
-		summary.appendChild(row('Període', d.first + ' → ' + d.last));
-		summary.appendChild(row('Últim dia inclòs', d.until));
-		summary.appendChild(row('Factor aplicat', String(d.factor)));
+		summary.appendChild(row(t('labelVisits', 'Visits to import'), number(d.visits)));
+		summary.appendChild(row(t('labelPages', 'Pages'), number(d.pages)));
+		summary.appendChild(row(t('labelDays', 'Days'), number(d.days)));
+		summary.appendChild(row(t('labelPeriod', 'Period'), d.first + ' → ' + d.last));
+		summary.appendChild(row(t('labelLastDay', 'Last day included'), d.until));
+		summary.appendChild(row(t('labelFactor', 'Applied factor'), String(d.factor)));
 		if (d.skipped) {
-			summary.appendChild(row('Files saltades', number(d.skipped), 'files de totals o sense dades'));
+			summary.appendChild(row(t('labelSkipped', 'Skipped rows'), number(d.skipped), t('skippedHint', 'total rows or rows without data')));
 		}
 		if (d.dropped) {
-			summary.appendChild(row('Files fora del període', number(d.dropped), 'dies posteriors a l\'últim dia inclòs'));
+			summary.appendChild(row(t('labelOutOfPeriod', 'Rows outside the period'), number(d.dropped), t('outOfPeriodHint', 'days after the last included day')));
 		}
-		summary.appendChild(row('Peticions a l\'API', number(d.batches)));
+		summary.appendChild(row(t('labelApiCalls', 'API requests'), number(d.batches)));
 
 		existsBox.hidden = true;
 		existsBox.textContent = '';
 		if (d.existing && d.existing > 0) {
-			existsBox.textContent = 'Aquest web ja té ' + number(d.existing) +
-				' visites reals a GoatCounter els darrers 30 dies. Les importades s\'hi sumaran i no es podran separar.';
+			existsBox.textContent = format(t('existingWarn', 'This site already has %d real visits in GoatCounter over the last 30 days. Imported ones will be added on top and cannot be separated.'), number(d.existing));
 			existsBox.hidden = false;
 		}
 
 		preview.hidden = false;
 		progress.hidden = true;
 		startBtn.disabled = false;
-		startBtn.textContent = 'Importa ' + number(d.visits) + ' visites';
+		startBtn.textContent = format(t('importBtn', 'Import %d visits'), number(d.visits));
 	}
 
 	function updateProgress(sent, total) {
 		var pct = total > 0 ? Math.floor((sent / total) * 100) : 0;
 		bar.style.width = pct + '%';
 		countBox.textContent = number(sent) + ' / ' + number(total);
-		statusBox.textContent = 'Enviant visites a GoatCounter… ' + pct + '%';
+		statusBox.textContent = format(t('sending', 'Sending visits to GoatCounter… %d%%'), pct);
 	}
 
 	function finish(message) {
@@ -230,20 +239,19 @@
 
 		function tick() {
 			if (state.stop) {
-				finish('Aturada. Les visites ja enviades es mantenen a GoatCounter.');
+				finish(t('stoppedKept', 'Stopped. Visits already sent remain in GoatCounter.'));
 				return;
 			}
 
 			post({ action: 'gcwp_import_batch' })
 				.then(function (res) {
 					if (!res || !res.success) {
-						var msg = (res && res.data && res.data.message) || 'Error durant la importació.';
+						var msg = (res && res.data && res.data.message) || t('errorGeneric', 'Error during import.');
 						throw new Error(msg);
 					}
 					updateProgress(res.data.sent, res.data.total);
 					if (res.data.done) {
-						finish('Fet! S\'han importat ' + number(res.data.sent) + ' visites. ' +
-							'GoatCounter pot trigar fins a 10 segons a mostrar-les al tauler.');
+						finish(format(t('doneImported', 'Done! Imported %d visits. GoatCounter may take up to 10 seconds to display them on the dashboard.'), number(res.data.sent)));
 						return;
 					}
 					window.setTimeout(tick, cfg.delay);
@@ -252,7 +260,7 @@
 					state.running = false;
 					stopBtn.hidden = true;
 					showError(e.message);
-					statusBox.textContent = 'Importació aturada. Les visites ja enviades es mantenen.';
+					statusBox.textContent = t('importStopped', 'Import stopped. Visits already sent remain.');
 				});
 		}
 

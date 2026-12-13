@@ -1,0 +1,664 @@
+# Copyright (C) 2026 LinuxBCN
+# This file is distributed under the GPL-2.0-or-later license.
+msgid ""
+msgstr ""
+"Project-Id-Version: LinuxBCN Analytics for GoatCounter 1.4.0\n"
+"Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/linuxbcn-analytics-for-goatcounter\n"
+"POT-Creation-Date: 2026-12-13 00:00+0100\n"
+"PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
+"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
+"Language-Team: LANGUAGE <LL@li.org>\n"
+"Language: \n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+"X-Domain: linuxbcn-analytics-for-goatcounter\n"
+
+#: includes/class-admin.php:14
+msgid "GoatCounter"
+msgstr ""
+
+#: includes/class-admin.php:15
+msgid "Analytics"
+msgstr ""
+
+#: includes/class-admin.php:24 includes/class-admin.php:25
+msgid "Statistics"
+msgstr ""
+
+#: includes/class-admin.php:32
+msgid "Import from Google Analytics"
+msgstr ""
+
+#: includes/class-admin.php:33
+msgid "Import"
+msgstr ""
+
+#: includes/class-admin.php:40 includes/class-admin.php:41
+msgid "Settings"
+msgstr ""
+
+#: includes/class-admin.php:115
+msgid "GoatCounter — Settings"
+msgstr ""
+
+#: includes/class-admin.php:117
+msgid "How to configure GoatCounter"
+msgstr ""
+
+#. translators: %s: link to goatcounter.com
+#: includes/class-admin.php:122
+#, php-format
+msgid "Create a free account at %s."
+msgstr ""
+
+#: includes/class-admin.php:128
+msgid ""
+"The site code is the subdomain of your dashboard. Example: if the URL is "
+"<code>mysitee.goatcounter.com</code>, the code is <code>mysite</code>."
+msgstr ""
+
+#: includes/class-admin.php:134
+msgid ""
+"Get the API token at <strong>Settings → API</strong> in your GoatCounter "
+"dashboard."
+msgstr ""
+
+#: includes/class-admin.php:138
+msgid "Paste both values below and save."
+msgstr ""
+
+#: includes/class-admin.php:145
+msgid "Site code"
+msgstr ""
+
+#: includes/class-admin.php:153
+msgid "API token"
+msgstr ""
+
+#: includes/class-admin.php:161
+msgid "Save settings"
+msgstr ""
+
+#. translators: %s: URL to the plugin settings page
+#: includes/class-admin.php:188
+#, php-format
+msgid ""
+"⚙️ Configure your site code and API token in <a href=\"%s\">Settings</a>."
+msgstr ""
+
+#: includes/class-admin.php:213
+msgid "Today"
+msgstr ""
+
+#: includes/class-admin.php:213
+msgid "24h"
+msgstr ""
+
+#: includes/class-admin.php:214
+msgid "7 days"
+msgstr ""
+
+#: includes/class-admin.php:214
+msgid "last week"
+msgstr ""
+
+#: includes/class-admin.php:215
+msgid "30 days"
+msgstr ""
+
+#: includes/class-admin.php:215
+msgid "last month"
+msgstr ""
+
+#: includes/class-admin.php:216
+msgid "Quarter"
+msgstr ""
+
+#: includes/class-admin.php:216
+msgid "90 days"
+msgstr ""
+
+#: includes/class-admin.php:217
+msgid "Year"
+msgstr ""
+
+#: includes/class-admin.php:217
+msgid "365 days"
+msgstr ""
+
+#: includes/class-admin.php:269
+msgid "Time filter"
+msgstr ""
+
+#: includes/class-admin.php:284
+msgid "Year filter"
+msgstr ""
+
+#: includes/class-admin.php:285
+msgid "Year:"
+msgstr ""
+
+#: includes/class-admin.php:294
+msgid "&times; remove filter"
+msgstr ""
+
+#: includes/class-admin.php:308
+msgid "Visits"
+msgstr ""
+
+#: includes/class-admin.php:318 includes/class-admin.php:354
+#: includes/class-import.php:83
+msgid "Pages"
+msgstr ""
+
+#: includes/class-admin.php:329 includes/class-admin.php:543
+msgid "Countries"
+msgstr ""
+
+#: includes/class-admin.php:340
+msgid "Top browser"
+msgstr ""
+
+#: includes/class-admin.php:350
+msgid "Timeline"
+msgstr ""
+
+#: includes/class-admin.php:358
+msgid "Devices"
+msgstr ""
+
+#. translators: %s: number of visits
+#: includes/class-admin.php:374
+#, php-format
+msgid "%s visits"
+msgstr ""
+
+#: includes/class-admin.php:386
+msgid "Distribution by day of week"
+msgstr ""
+
+#. translators: %s: number of visits
+#: includes/class-admin.php:406
+#, php-format
+msgid "· %s vis."
+msgstr ""
+
+#: includes/class-admin.php:419
+msgid ""
+"No visits recorded yet. Make sure the tracking script is active and the site "
+"has received traffic."
+msgstr ""
+
+#. translators: 1: period start date, 2: period end date
+#: includes/class-admin.php:439
+#, php-format
+msgid "Period: %1$s → %2$s"
+msgstr ""
+
+#: includes/class-admin.php:447
+msgid "Sections"
+msgstr ""
+
+#: includes/class-admin.php:459 includes/class-admin.php:460
+#: includes/class-admin.php:461
+msgid "Agenda"
+msgstr ""
+
+#: includes/class-admin.php:462 includes/class-admin.php:463
+msgid "Biography"
+msgstr ""
+
+#: includes/class-admin.php:464 includes/class-admin.php:465
+msgid "Discography"
+msgstr ""
+
+#: includes/class-admin.php:466 includes/class-admin.php:467
+msgid "Videos"
+msgstr ""
+
+#: includes/class-admin.php:468 includes/class-admin.php:469
+msgid "Photos"
+msgstr ""
+
+#: includes/class-admin.php:470 includes/class-admin.php:471
+msgid "Press"
+msgstr ""
+
+#: includes/class-admin.php:472 includes/class-admin.php:473
+msgid "Contact"
+msgstr ""
+
+#: includes/class-admin.php:474 includes/class-admin.php:475
+msgid "Booking"
+msgstr ""
+
+#: includes/class-admin.php:476 includes/class-admin.php:580
+#: includes/class-admin.php:581
+msgid "Home"
+msgstr ""
+
+#: includes/class-admin.php:491
+msgid "No section data."
+msgstr ""
+
+#: includes/class-admin.php:491 includes/class-admin.php:509
+#: includes/class-admin.php:611
+msgid "No data for the selected period."
+msgstr ""
+
+#: includes/class-admin.php:496
+msgid "Top pages"
+msgstr ""
+
+#. translators: 1: number of pages, 2: number of visits
+#: includes/class-admin.php:501
+#, php-format
+msgid "%1$d pages · %2$s visits"
+msgstr ""
+
+#: includes/class-admin.php:523
+msgid "Browsers"
+msgstr ""
+
+#: includes/class-admin.php:532
+msgid "Operating system"
+msgstr ""
+
+#. translators: %d: number of countries
+#: includes/class-admin.php:548
+#, php-format
+msgid "%d countries"
+msgstr ""
+
+#: includes/class-admin.php:644 includes/class-admin.php:706
+msgctxt "Day abbreviation"
+msgid "Mo"
+msgstr ""
+
+#: includes/class-admin.php:645 includes/class-admin.php:707
+msgctxt "Day abbreviation"
+msgid "Tu"
+msgstr ""
+
+#: includes/class-admin.php:646 includes/class-admin.php:708
+msgctxt "Day abbreviation"
+msgid "We"
+msgstr ""
+
+#: includes/class-admin.php:647 includes/class-admin.php:709
+msgctxt "Day abbreviation"
+msgid "Th"
+msgstr ""
+
+#: includes/class-admin.php:648 includes/class-admin.php:710
+msgctxt "Day abbreviation"
+msgid "Fr"
+msgstr ""
+
+#: includes/class-admin.php:649 includes/class-admin.php:711
+msgctxt "Day abbreviation"
+msgid "Sa"
+msgstr ""
+
+#: includes/class-admin.php:650 includes/class-admin.php:712
+msgctxt "Day abbreviation"
+msgid "Su"
+msgstr ""
+
+#: includes/class-admin.php:736
+msgid "No data."
+msgstr ""
+
+#. translators: %s: a 4-digit year
+#: includes/class-admin.php:835
+#, php-format
+msgid "Visits per month (%s)"
+msgstr ""
+
+#: includes/class-admin.php:840
+msgid "Visits per hour (today)"
+msgstr ""
+
+#: includes/class-admin.php:841
+msgid "Visits per day (last 7 days)"
+msgstr ""
+
+#: includes/class-admin.php:842
+msgid "Visits per day (last 30 days)"
+msgstr ""
+
+#: includes/class-admin.php:843
+msgid "Visits per week (last quarter)"
+msgstr ""
+
+#: includes/class-admin.php:844
+msgid "Visits per month (last year)"
+msgstr ""
+
+#: includes/class-import.php:80
+msgid "Please choose the CSV file exported from Google Analytics."
+msgstr ""
+
+#: includes/class-import.php:81
+msgid "Could not analyse the file."
+msgstr ""
+
+#: includes/class-import.php:82
+msgid "Visits to import"
+msgstr ""
+
+#: includes/class-import.php:84
+msgid "Days"
+msgstr ""
+
+#: includes/class-import.php:85
+msgid "Period"
+msgstr ""
+
+#: includes/class-import.php:86
+msgid "Applied factor"
+msgstr ""
+
+#: includes/class-import.php:87
+msgid "Skipped rows"
+msgstr ""
+
+#: includes/class-import.php:88
+msgid "total rows or rows without data"
+msgstr ""
+
+#: includes/class-import.php:89
+msgid "Rows outside the period"
+msgstr ""
+
+#: includes/class-import.php:90
+msgid "days after the last included day"
+msgstr ""
+
+#: includes/class-import.php:91
+msgid "API requests"
+msgstr ""
+
+#: includes/class-import.php:92
+#, php-format
+msgid ""
+"This site already has %d real visits in GoatCounter over the last 30 days. "
+"Imported ones will be added on top and cannot be separated."
+msgstr ""
+
+#: includes/class-import.php:93
+#, php-format
+msgid "Import %d visits"
+msgstr ""
+
+#: includes/class-import.php:94
+#, php-format
+msgid "Sending visits to GoatCounter… %d%%"
+msgstr ""
+
+#: includes/class-import.php:95
+msgid "Stopped. Visits already sent remain in GoatCounter."
+msgstr ""
+
+#: includes/class-import.php:96
+msgid "Error during import."
+msgstr ""
+
+#: includes/class-import.php:97
+#, php-format
+msgid ""
+"Done! Imported %d visits. GoatCounter may take up to 10 seconds to display "
+"them on the dashboard."
+msgstr ""
+
+#: includes/class-import.php:98
+msgid "Import stopped. Visits already sent remain."
+msgstr ""
+
+#: includes/class-import.php:99
+msgid "Last day included"
+msgstr ""
+
+#: includes/class-import.php:100
+#, php-format
+msgid "Unexpected server response (%d)."
+msgstr ""
+
+#: includes/class-import.php:117
+msgid "Import Google Analytics history"
+msgstr ""
+
+#: includes/class-import.php:119
+msgid "Full guide"
+msgstr ""
+
+#. translators: %s: URL to the plugin settings page.
+#: includes/class-import.php:129
+#, php-format
+msgid ""
+"⚙️ First configure your site code and API token in <a href=\"%s\">Settings</"
+"a>."
+msgstr ""
+
+#: includes/class-import.php:142
+msgid "There is an import in progress."
+msgstr ""
+
+#. translators: 1: number of visits already sent, 2: total number of visits.
+#: includes/class-import.php:147
+#, php-format
+msgid ""
+"%1$s of %2$s visits already sent. If you start over, the ones already sent "
+"will be counted twice."
+msgstr ""
+
+#: includes/class-import.php:155
+msgid "Resume import"
+msgstr ""
+
+#: includes/class-import.php:160
+msgid "⚠️ This action cannot be undone."
+msgstr ""
+
+#: includes/class-import.php:163
+msgid ""
+"Imported visits are added on top of your real traffic. To remove them, you "
+"would need to delete <em>all</em> data for this site in GoatCounter. If in "
+"doubt, try it on a staging site first."
+msgstr ""
+
+#: includes/class-import.php:171
+msgid "1 · File exported from Google Analytics"
+msgstr ""
+
+#: includes/class-import.php:176
+msgid "CSV file"
+msgstr ""
+
+#: includes/class-import.php:181
+msgid ""
+"Export from Looker Studio with columns <em>Date</em>, <em>Page path and "
+"screen class</em> and <em>Sessions</em>. Also accepts GA4 CSV exports "
+"(Explore → download data) and .csv.gz files."
+msgstr ""
+
+#: includes/class-import.php:190
+msgid "Last day to import"
+msgstr ""
+
+#: includes/class-import.php:192
+msgid ""
+"The day before you started using GoatCounter. Rows after this date are "
+"dropped to avoid double-counting."
+msgstr ""
+
+#: includes/class-import.php:195
+msgid "Calibration factor"
+msgstr ""
+
+#: includes/class-import.php:197
+msgid ""
+"Optional. Multiplies the old numbers (e.g. 1.38 if GoatCounter counts more "
+"than GA)."
+msgstr ""
+
+#: includes/class-import.php:200
+msgid "Source marker"
+msgstr ""
+
+#: includes/class-import.php:201 includes/class-import.php:261
+msgid "Google Analytics (imported)"
+msgstr ""
+
+#: includes/class-import.php:202
+msgid "Text that will appear as the referrer for each imported visit."
+msgstr ""
+
+#: includes/class-import.php:207
+msgid "Analyse file"
+msgstr ""
+
+#: includes/class-import.php:217
+msgid "2 · Review"
+msgstr ""
+
+#: includes/class-import.php:222
+msgid "Import visits"
+msgstr ""
+
+#: includes/class-import.php:223
+msgid "Re-analyse"
+msgstr ""
+
+#: includes/class-import.php:229
+msgid "3 · Import"
+msgstr ""
+
+#: includes/class-import.php:235
+msgid "Stop"
+msgstr ""
+
+#: includes/class-import.php:253
+msgid "The plugin is not configured: site code or API token missing."
+msgstr ""
+
+#: includes/class-import.php:272
+msgid "Import session expired. Please upload the file again."
+msgstr ""
+
+#: includes/class-import.php:283
+msgid "Could not save the analysis on the server (uploads folder permissions)."
+msgstr ""
+
+#: includes/class-import.php:327
+msgid "Import session expired. Please re-analyse the file."
+msgstr ""
+
+#: includes/class-import.php:334
+msgid "The plugin has lost its GoatCounter configuration."
+msgstr ""
+
+#: includes/class-import.php:339
+msgid "Could not read the saved analysis. Please re-analyse the file."
+msgstr ""
+
+#. translators: 1: API error description, 2: number of visits already sent, 3: total number of visits.
+#: includes/class-import.php:394
+#, php-format
+msgid "GoatCounter rejected the batch (%1$s). Sent %2$d of %3$d visits."
+msgstr ""
+
+#: includes/class-import.php:436
+msgid "You do not have permission for this action."
+msgstr ""
+
+#: includes/class-import.php:439
+msgid "The page has expired. Reload it and try again."
+msgstr ""
+
+#: includes/class-import.php:532
+msgid "No file received."
+msgstr ""
+
+#: includes/class-import.php:541
+msgid "The file exceeds the server upload limit. Export one year per file."
+msgstr ""
+
+#: includes/class-import.php:543
+msgid "No file selected."
+msgstr ""
+
+#. translators: %d: PHP upload error code.
+#: includes/class-import.php:547
+#, php-format
+msgid "Could not receive file (code %d)."
+msgstr ""
+
+#: includes/class-import.php:553
+msgid "The file exceeds 25 MB. Export one year per file."
+msgstr ""
+
+#: includes/class-import.php:558
+msgid "A .csv, .txt or .csv.gz file is required."
+msgstr ""
+
+#: includes/class-import.php:561
+msgid "The file was not uploaded properly."
+msgstr ""
+
+#: includes/class-import.php:567
+msgid "Could not save the file on the server."
+msgstr ""
+
+#: includes/class-import.php:579
+msgid "Could not open the CSV file."
+msgstr ""
+
+#: includes/class-import.php:606
+msgid "date"
+msgstr ""
+
+#: includes/class-import.php:607
+msgid "page"
+msgstr ""
+
+#: includes/class-import.php:608
+msgid "visits"
+msgstr ""
+
+#: includes/class-import.php:648
+msgid "The file is empty or has no header."
+msgstr ""
+
+#. translators: %d: number of rows dropped because they are after the last day to import.
+#: includes/class-import.php:655
+#, php-format
+msgid ""
+"All rows (%d) are after the last day to import. Check the GoatCounter start "
+"date: it must be the first day GoatCounter started counting."
+msgstr ""
+
+#: includes/class-import.php:660
+msgid ""
+"No valid rows within the selected period. Check the CSV columns and the "
+"GoatCounter start date."
+msgstr ""
+
+#: includes/class-import.php:678
+msgid "The export is too large. Split it into one file per year."
+msgstr ""
+
+#: includes/class-import.php:697
+msgid ""
+"The server does not support .gz files: uncompress the CSV before uploading."
+msgstr ""
+
+#. translators: 1: expected column label (date/page/visits), 2: comma-separated list of detected columns.
+#: includes/class-import.php:740
+#, php-format
+msgid ""
+"Column for %1$s not found in CSV. Detected columns: %2$s. Export from Looker "
+"Studio with columns Date, Page path and screen class and Sessions."
+msgstr ""
