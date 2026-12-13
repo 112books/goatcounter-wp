@@ -4,7 +4,7 @@ Tags: analytics, statistics, privacy, goatcounter, gdpr
 Requires at least: 6.0
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 1.4.0
+Stable tag: 1.4.1
 License: GPL-2.0-or-later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -98,6 +98,9 @@ GoatCounter [Terms of Service](https://www.goatcounter.com/help/terms) and [Priv
 
 == Changelog ==
 
+= 1.4.1 =
+* Settings page: added a warning reminding users to keep a copy of their site code and API token in a safe place.
+
 = 1.4.0 =
 * Full internationalisation (i18n) refactor: all UI strings now use __() / _e() / _x() so the plugin can be translated via translate.wordpress.org.
 * Catalan translation shipped as .po/.mo in /languages (same text users see today, now overridable).
@@ -133,6 +136,9 @@ GoatCounter [Terms of Service](https://www.goatcounter.com/help/terms) and [Priv
 * Initial release — tracking script injection and settings page
 
 == Upgrade Notice ==
+
+= 1.4.1 =
+Before updating, please copy your site code and API token from the Settings page to a safe place.
 
 = 1.4.0 =
 Internationalisation refactor. The plugin is now ready for translation via translate.wordpress.org.

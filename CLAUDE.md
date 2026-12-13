@@ -4,7 +4,7 @@
 
 - **Plugin Name:** LinuxBCN Analytics for GoatCounter
 - **Slug:** `linuxbcn-analytics-for-goatcounter`
-- **Version:** 1.4.0
+- **Version:** 1.4.1
 - **Author:** LinuxBCN (112books.eu)
 - **License:** GPL-2.0-or-later
 - **Text Domain:** `linuxbcn-analytics-for-goatcounter`
@@ -46,7 +46,7 @@ languages/
 ## Constants
 
 ```php
-GCWP_VERSION  // '1.4.0'
+GCWP_VERSION  // '1.4.1'
 GCWP_DIR      // Plugin directory absolute path
 GCWP_URL      // Plugin URL
 ```
@@ -137,6 +137,7 @@ Handles: GA4 CSV upload/parsing/aggregation, preview summary, batched hit delive
 
 ## Changelog
 
+- **1.4.1** — Avís a la pàgina de Configuració recomanant guardar una còpia del site code i del token API; nota d'actualització visible al llistat de plugins.
 - **1.4.0** — Full i18n refactor: tots els strings de la UI passen per `__()` / `_e()` / `_x()` i el plugin es pot traduir via translate.wordpress.org. Catalan `.po`/`.mo` inclosos a `/languages`.
 - **1.3.2** — El filtre per any no desa el valor de recanvi en caché quan l'API falla
 - **1.3.1** — Filtre per any natural a la pantalla d'Estadístiques
@@ -147,7 +148,7 @@ Handles: GA4 CSV upload/parsing/aggregation, preview summary, batched hit delive
 
 ## Estat actual
 
-- **v1.4.0 en preparació**: refactor d'i18n complet (tots els strings en anglès al codi, `.po`/`.mo` catalans a `/languages`)
+- **v1.4.1 publicada**: avís a la pàgina de Configuració recordant guardar site code i token API; traduccions catalanes actualitzades (145 strings).
 - Plugin URL: https://wordpress.org/plugins/linuxbcn-analytics-for-goatcounter/
 - Perfil autor: https://profiles.wordpress.org/linuxbcn/
 - Deploy via GitHub Actions (tag `v*` → SVN automàtic)

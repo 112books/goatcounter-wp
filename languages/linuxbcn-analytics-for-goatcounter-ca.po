@@ -3,7 +3,7 @@
 # This file is distributed under the GPL-2.0-or-later license.
 msgid ""
 msgstr ""
-"Project-Id-Version: LinuxBCN Analytics for GoatCounter 1.4.0\n"
+"Project-Id-Version: LinuxBCN Analytics for GoatCounter 1.4.1\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/linuxbcn-analytics-for-goatcounter\n"
 "POT-Creation-Date: 2026-12-13 00:00+0100\n"
 "PO-Revision-Date: 2026-12-13 00:00+0100\n"
@@ -699,3 +699,17 @@ msgstr ""
 "No s'ha trobat la columna de %1$s al CSV. Columnes detectades: %2$s. Cal "
 "exportar des de Looker Studio amb les columnes Data, Ruta de la pàgina i "
 "classe de pantalla i Sessions."
+
+#: includes/class-admin.php
+msgid "Important:"
+msgstr "Important:"
+
+#: includes/class-admin.php
+msgid ""
+"Write down your site code and API token in a safe place. If you lose them "
+"(for example after reinstalling the plugin), you will need to regenerate "
+"the API token at GoatCounter."
+msgstr ""
+"Apunta el codi del lloc i el token de l'API en un lloc segur. Si els perds "
+"(per exemple després de reinstal·lar el plugin), hauràs de regenerar el "
+"token a GoatCounter."

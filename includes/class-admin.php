@@ -140,6 +140,10 @@ class GCWP_Admin {
             </div>
             <form method="post" action="options.php">
                 <?php settings_fields( 'gcwp_options' ); ?>
+                <div class="notice notice-warning inline" style="margin: 16px 0;">
+                    <p><strong><?php esc_html_e( 'Important:', 'linuxbcn-analytics-for-goatcounter' ); ?></strong>
+                    <?php esc_html_e( 'Write down your site code and API token in a safe place. If you lose them (for example after reinstalling the plugin), you will need to regenerate the API token at GoatCounter.', 'linuxbcn-analytics-for-goatcounter' ); ?></p>
+                </div>
                 <table class="form-table" role="presentation">
                     <tr>
                         <th scope="row"><label for="gcwp_site_code"><?php echo esc_html__( 'Site code', 'linuxbcn-analytics-for-goatcounter' ); ?></label></th>
