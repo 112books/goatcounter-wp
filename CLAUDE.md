@@ -32,10 +32,18 @@ assets/
   import.js                   Import screen JS (batches, progress bar, resume)
   screenshots/                screenshot-1.png to screenshot-4.png
 languages/
-  linuxbcn-analytics-for-goatcounter-ca.po   Catalan source (140+ strings)
-  linuxbcn-analytics-for-goatcounter-ca.mo   Compiled Catalan binary
+  linuxbcn-analytics-for-goatcounter-ca.po   Catalan source (145 strings)
+  linuxbcn-analytics-for-goatcounter-ca.mo   Compiled Catalan binary (bundled with the plugin)
+  linuxbcn-analytics-for-goatcounter.pot     Template for other languages
+tools/
+  ga4-to-goatcounter.py       GA4 CSV → GoatCounter CSV converter (advanced alternative)
+  wporg-import-translations.sh  Import the .po into translate.wordpress.org (cookie needed)
+docs/
+  migracio-google-analytics.md / migrating-from-google-analytics.md
+  peticio-pte-wordpress-org.md  translate.wordpress.org: import + PTE request
 .github/workflows/
   deploy-to-wporg.yml         GitHub Actions: auto-deploy to SVN on tag push
+  import-wporg-translations.yml  Manual (workflow_dispatch) translation import
 ```
 
 ## WordPress Options
@@ -114,6 +122,8 @@ svn ci -m "Tag 1.2.0" --username linuxbcn
 - Domain path: `/languages`
 - Catalan (ca) translation: 100% complete
 - Add new languages by creating `.po`/`.mo` files in `/languages/`
+- **Catalan is already distributed** through the bundled `languages/*.mo` (loaded by `load_plugin_textdomain()`, shipped in the ZIP deployed to SVN)
+- **translate.wordpress.org**: GlotPress has no write API; the .pot in the repo is not uploaded (WP.org builds its own). To also have an official language pack: import the .po with `tools/wporg-import-translations.sh` (needs a wordpress.org session cookie) and get the PTE role to approve (≥90 % "Current" in the *stable* subproject triggers the language pack). Step-by-step: [docs/peticio-pte-wordpress-org.md](docs/peticio-pte-wordpress-org.md)
 
 ## Security Patterns
 
@@ -155,7 +165,7 @@ Handles: GA4 CSV upload/parsing/aggregation, preview summary, batched hit delive
 
 ## Pendent
 
-- **Traducció catalana a translate.wordpress.org** — el projecte es crea automàticament però pot trigar 24h. URL: https://translate.wordpress.org/projects/wp-plugins/linuxbcn-analytics-for-goatcounter/
+- **Traducció catalana a translate.wordpress.org** — el projecte ja existeix (150 cadenes, 0/150 en català). Cal: (1) importar el .po amb `tools/wporg-import-translations.sh` (queda «Waiting»), (2) demanar el rol PTE a make.wordpress.org/polyglots, (3) reimportar amb `--status current`. Guia i text de la petició: [docs/peticio-pte-wordpress-org.md](docs/peticio-pte-wordpress-org.md). Mentrestant el català ja funciona pel .mo incrustat. URL: https://translate.wordpress.org/projects/wp-plugins/linuxbcn-analytics-for-goatcounter/
 - **Assets de WordPress.org** (banner 1544×500, icona 256×256) — opcionals però recomanats per millorar la presència al directori. Van a SVN `/assets/`, no a `/trunk/`.
 
 ## Internacionalització (v1.4.0 — FET)

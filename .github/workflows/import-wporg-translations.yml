@@ -1,0 +1,49 @@
+name: Import translation to translate.wordpress.org
+
+# Opcional i manual (workflow_dispatch). GlotPress no té API d'escriptura: aquest
+# workflow fa servir la cookie de sessió de wordpress.org (secret WPORG_COOKIE),
+# que caduca al cap d'uns dies. Vegeu docs/peticio-pte-wordpress-org.md.
+#
+# Secret necessari:
+#   WPORG_COOKIE = capçalera "Cookie" sencera d'una sessió iniciada a wordpress.org
+
+on:
+  workflow_dispatch:
+    inputs:
+      subproject:
+        description: "Subprojecte de GlotPress (stable = language pack)"
+        default: stable
+        type: choice
+        options:
+          - stable
+          - dev
+          - both
+      status:
+        description: "Estat de la importació (waiting = qualsevol usuari; current = cal rol PTE/GTE)"
+        default: waiting
+        type: choice
+        options:
+          - waiting
+          - current
+
+jobs:
+  import:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Comprova el secret WPORG_COOKIE
+        run: |
+          if [ -z "${{ secrets.WPORG_COOKIE }}" ]; then
+            echo "::error::Falta el secret WPORG_COOKIE (capçalera Cookie de wordpress.org)."
+            exit 1
+          fi
+
+      - name: Importa el .po a translate.wordpress.org
+        env:
+          WPORG_COOKIE: "${{ secrets.WPORG_COOKIE }}"
+        run: |
+          chmod +x tools/wporg-import-translations.sh
+          tools/wporg-import-translations.sh \
+            --subproject "${{ inputs.subproject }}" \
+            --status "${{ inputs.status }}"
