@@ -165,6 +165,7 @@ Handles: GA4 CSV upload/parsing/aggregation, preview summary, batched hit delive
 
 ## Pendent
 
+- **PER A LA PROPERA SESSIÓ — traducció a translate.wordpress.org** (tasca tgb `2026-12-14-traduccio-a-translate-wordpress-org-importar-el-`, oberta i en curs): següent pas = importar el .po amb la cookie de sessió de wordpress.org (`tools/wporg-import-translations.sh`) i publicar la petició PTE (`docs/peticio-pte-wordpress-org.md`). No cal tocar res més fins tenir la cookie; el català ja funciona pel .mo incrustat.
 - **Traducció catalana a translate.wordpress.org** — el projecte ja existeix (150 cadenes, 0/150 en català). Cal: (1) importar el .po amb `tools/wporg-import-translations.sh` (queda «Waiting»), (2) demanar el rol PTE a make.wordpress.org/polyglots, (3) reimportar amb `--status current`. Guia i text de la petició: [docs/peticio-pte-wordpress-org.md](docs/peticio-pte-wordpress-org.md). Mentrestant el català ja funciona pel .mo incrustat. URL: https://translate.wordpress.org/projects/wp-plugins/linuxbcn-analytics-for-goatcounter/
 - **Assets de WordPress.org** (banner 1544×500, icona 256×256) — opcionals però recomanats per millorar la presència al directori. Van a SVN `/assets/`, no a `/trunk/`.
 
